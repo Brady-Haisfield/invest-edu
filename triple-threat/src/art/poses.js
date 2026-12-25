@@ -114,20 +114,26 @@ export const POSES = {
   slump: pose({ p: [-6, 80], ln: 16, cv: 26, hd: [1, -1, 20], na: [-6, -54], fa: [24, -52], nl: [-22, 0, 0], fl: [18, 0, 0], face: 'closed' }),
 
   /* ------------------------------------------------------------- Max moves */
-  'max.toss0': pose({ p: [-10, 78], cy: 104, ln: -4, na: [-48, -22], nh: 'grip', fa: [34, 2], prop: { type: 'plate', r: 13 }, face: 'grit' }),
+  'max.toss0': pose({ p: [-10, 78], cy: 104, ln: -4, na: [-46, -24], nh: 'grip', fa: [34, 2], prop: { type: 'wheel' }, face: 'grit' }),
   'max.toss1': pose({ p: [14, 76], hy: 6, cy: -20, ln: 18, na: [74, -8], nh: 'open', nha: 6, fa: [-18, -20], nl: [-38, 0, -46], fl: [36, 0, 0], face: 'shout', sway: 0.8 }),
-  'max.lift0': pose({ ...SQUARE, p: [0, 48], tl: 0.82, ln: 4, cv: 6, hd: [0, 0, 10], naw: [-22, 31], faw: [24, 31], nh: 'grip', fh: 'grip', nha: -90, fha: -90, nl: [-26, 0, 0], fl: [26, 0, 0], prop: { type: 'barbell', half: 50, r: 18, under: 'na' }, front: ['fa', 'na'], face: 'grit' }),
-  'max.lift1': pose({ ...SQUARE, p: [0, 76], ln: 2, cv: 0, na: [-19, -10], fa: [23, -10], nh: 'grip', fh: 'grip', nha: 90, fha: 90, nl: [-25, 0, 0], fl: [25, 0, 0], prop: { type: 'barbell', half: 50, r: 18, under: 'na' }, front: ['fa', 'na'], face: 'grit' }),
-  'max.lift2': pose({ ...SQUARE, p: [0, 90], ln: 0, cv: 0, na: [-24, 50], fa: [26, 50], nh: 'grip', fh: 'grip', nha: 90, fha: 90, ne: -1, nl: [-22, 0, 0], fl: [22, 0, 0], prop: { type: 'barbell', half: 50, r: 18, under: 'na' }, front: ['fa', 'na'], face: 'shout' }),
-  'max.rush0': pose({ p: [-8, 72], ln: 20, cy: 56, na: [4, -28], fa: [36, -20], nh: 'grip', fh: 'grip', prop: { type: 'ram' }, face: 'grit' }),
-  'max.strain0': pose({ ...SQUARE, p: [0, 46], tl: 0.82, ln: 4, cv: 6, hd: [0, 0, 10], naw: [-26, 30], faw: [28, 30], nh: 'grip', fh: 'grip', nha: -90, fha: -90, nl: [-29, 0, 0], fl: [29, 0, 0], front: ['fa', 'na'], face: 'grit' }),
-  'max.strain1': pose({ ...SQUARE, p: [0, 64], ln: 2, cv: 0, na: [-25, 6], fa: [29, 6], nh: 'grip', fh: 'grip', nha: 90, fha: 90, ne: -1, nl: [-31, 0, 0], fl: [31, 0, 0], front: ['fa', 'na'], face: 'grit' }),
-  'max.strain2': pose({ ...SQUARE, p: [0, 86], ln: 0, cv: 0, na: [-28, 50], fa: [30, 50], nh: 'grip', fh: 'grip', nha: 90, fha: 90, ne: -1, nl: [-29, 0, 0], fl: [29, 0, 0], front: ['fa', 'na'], face: 'shout' }),
-  'max.slam': pose({ p: [14, 66], hy: 20, cy: 26, ln: 42, cv: 14, na: [44, -40], fa: [52, -36], nh: 'grip', fh: 'grip', nl: [-38, 0, -48], fl: [38, 0, 0], front: ['fa', 'na'], face: 'shout', sway: 0.9 }),
-  'max.flex0': pose({ ...SQUARE, p: [0, 76], tl: 0.9, ln: 3, na: [-16, -38], fa: [20, -38], nl: [-26, 0, 0], fl: [26, 0, 0], ne: 1, fe: -1, front: ['fa', 'na'], face: 'grit' }),
-  'max.flex1': pose({ ...SQUARE, p: [0, 88], ln: -2, na: [-38, 20], fa: [42, 20], nh: 'fist', fh: 'fist', nha: 60, fha: 120, ne: -1, fe: 1, nl: [-26, 0, 0], fl: [26, 0, 0], front: ['fa', 'na'], face: 'shout' }),
-  'max.win': pose({ ...SQUARE, p: [0, 92], ln: -2, cv: -2, na: [-37, 22], fa: [41, 22], nh: 'fist', fh: 'fist', nha: 58, fha: 122, ne: -1, fe: 1, nl: [-19, 0, 0], fl: [19, 0, 0], front: ['fa', 'na'], face: 'smug' }),
-  'max.intro': pose({ ...SQUARE, p: [0, 91], ln: 2, na: [-4, -27], nh: 'fist', nha: 0, fa: [21, -27], fh: 'open', fha: 178, fe: -1, nl: [-17, 0, 0], fl: [17, 0, 0], front: ['na', 'fa'], face: 'grit' }),
+  // butterfly: down like a swimmer on the starting block, then straight up out of the water
+  'max.fly0': pose({ p: [-10, 50], ln: 46, cv: 12, na: [-40, -20], fa: [-30, -16], nh: 'flat', fh: 'flat', nl: [-22, 0, -20], fl: [16, 0, 0], face: 'grit' }),
+  'max.fly1': pose({ p: [0, 98], hy: 60, cy: 74, ln: 2, na: [-6, 52], fa: [12, 53], nh: 'flat', fh: 'flat', nha: 88, fha: 92, ne: -1, fe: 1, nl: [-12, 6, -72], fl: [6, 6, -72], front: ['fa', 'na'], face: 'grit' }),
+  'max.fly2': pose({ hy: 44, cy: 84, p: [0, 126], ln: -3, cv: -6, na: [-49, 30], fa: [53, 30], nh: 'flat', fh: 'flat', nha: 148, fha: 32, ne: -1, fe: 1, nl: [-26, 48, -80], fl: [-17, 47, -80], front: ['fa', 'na'], face: 'shout', sway: -0.4 }),
+  'max.fly3': pose({ hy: 44, cy: 84, p: [0, 112], ln: 4, cv: 2, na: [-52, 2], fa: [56, 2], nh: 'flat', fh: 'flat', nha: 196, fha: -16, nl: [-14, 26, -58], fl: [6, 27, -58], front: ['fa', 'na'], face: 'grit', sway: -0.7 }),
+  // the bike
+  'max.mount': pose({ p: [-20, 100], hy: 24, cy: 34, ln: 44, cv: 6, hd: [0, 0, -14], na: [40, -34], fa: [42, -33], nh: 'grip', fh: 'grip', nl: [-38, 2, -46], fl: [11, 36, -16], prop: { type: 'bike', turn: 0 }, front: ['na'], face: 'grit', sway: 0.4 }),
+  'max.dismount': pose({ p: [-8, 77], ln: -12, cv: -4, na: [20, -16], fa: [40, 2], nh: 'open', fh: 'open', nl: [-32, 0, -10], fl: [38, 0, 20], face: 'grit', sway: -0.7 }),
+  // swim, bike, run
+  'max.dive0': pose({ p: [-14, 66], ln: 54, cv: 24, hd: [0, 0, -4], na: [4, -46], fa: [16, -46], nh: 'flat', fh: 'flat', nl: [-22, 0, -24], fl: [16, 0, 0], face: 'grit' }),
+  'max.dive1': pose({ p: [4, 96], hy: 20, cy: 30, ln: 66, cv: 2, hd: [0, 0, -4], na: [48, 16], fa: [52, 20], nh: 'flat', fh: 'flat', nl: [-68, 46, -76], fl: [-58, 52, -76], face: 'grit', sway: 0.9 }),
+  'max.kickoff': pose({ p: [6, 98], hy: 14, cy: 40, ln: 6, na: [-12, -28], fa: [38, 2], nl: [-20, 26, -56], fl: [24, 62, -10], front: ['fl'], face: 'grit', sway: 0.6 }),
+  'max.flykick': pose({ p: [6, 108], hy: 6, cy: 24, ln: -30, cv: -4, na: [-26, -22], fa: [24, -22], nl: [-4, 66, -44], fl: [84, 92, 62], front: ['fl', 'na'], face: 'shout', sway: 0.9 }),
+  // ready to race
+  'max.gear0': pose({ ...SQUARE, p: [0, 80], tl: 0.94, ln: 6, cv: 6, hd: [0, 0, 16], na: [6, -22], nh: 'fist', nha: 14, fa: [15, -21], fh: 'point', fha: 172, fe: -1, nl: [-22, 0, 0], fl: [22, 0, 0], front: ['na', 'fa'], face: 'grit' }),
+  'max.gear1': pose({ ...SQUARE, p: [0, 86], ln: -5, cv: -5, hd: [0, 0, -4], na: [-38, -32], fa: [42, -32], ne: 1, fe: -1, nl: [-27, 0, 0], fl: [27, 0, 0], front: ['fa', 'na'], face: 'shout', sway: -0.5 }),
+  'max.win': pose({ ...SQUARE, p: [0, 92], ln: -4, cv: -4, na: [-29, 46], fa: [33, 46], nh: 'fist', fh: 'fist', nha: 104, fha: 76, ne: -1, fe: 1, nl: [-18, 0, 0], fl: [18, 0, 0], front: ['fa', 'na'], face: 'shout' }),
+  'max.intro': pose({ ...SQUARE, p: [0, 91], ln: 3, hd: [0, 0, 12], na: [7, -19], nh: 'fist', nha: 12, fa: [16, -19], fh: 'point', fha: 174, fe: -1, nl: [-17, 0, 0], fl: [17, 0, 0], front: ['na', 'fa'], face: 'calm' }),
 
   /* ----------------------------------------------------------- Brady moves */
   'brady.decree0': pose({ p: [-5, 88], ln: -6, cv: -4, cy: 74, na: [-31, 48], nh: 'open', nha: 100, ne: -1, fa: [16, -34], fh: 'open', fha: 200, fe: 1, face: 'closed' }),
@@ -203,4 +209,35 @@ export function runPose(base, phase) {
 }
 
 export const TACKLE = pose({ p: [6, 74], hy: -10, cy: -44, ln: 40, cv: 4, hd: [2, 0, -14], na: [16, -34], fa: [-26, -24], face: 'grit', sway: 1 });
-export const RUSH = pose({ p: [4, 76], cy: 50, ln: 24, cv: 2, na: [8, -26], fa: [38, -18], nh: 'grip', fh: 'grip', prop: { type: 'ram' }, front: ['fa', 'na'], face: 'shout', sway: 0.9 });
+
+const TAU = Math.PI * 2;
+
+/** The time-trial bike, in the rider's own space: where the wheels, cranks, saddle and bars are. The 3D model uses the same numbers. */
+export const BIKE = { wheel: 34, back: -40, front: 61, crank: 17, axle: [4, 28], saddle: [-17, 98], bars: [57, 101] };
+
+/** On the bike, tucked in behind the bars, phase 0..1 of a turn of the cranks. */
+export function ridePose(phase) {
+  const [bx, by] = BIKE.axle, pedal = a => { const s = Math.sin(a), c = Math.cos(a); return [bx + s * BIKE.crank - 9, by + c * BIKE.crank - 1, -16 + s * 7]; };
+  const a = phase * TAU, rock = Math.sin(a * 2);
+  return pose({
+    p: [BIKE.saddle[0], BIKE.saddle[1] + 1.5], hy: 12 + Math.sin(a) * 4, cy: 22 - Math.sin(a) * 5, ln: 60 + rock * 0.8, cv: 9, hd: [0, 0, -24],
+    naw: BIKE.bars, faw: [BIKE.bars[0] + 1, BIKE.bars[1] + 1], nh: 'grip', fh: 'grip',
+    nl: pedal(a), fl: pedal(a + Math.PI), prop: { type: 'bike', turn: phase }, front: ['na'], face: 'shout', sway: 1,
+  });
+}
+
+/** Front crawl, flat on the water, phase 0..1 of one stroke of both arms. */
+export function crawlPose(phase) {
+  const a = phase * TAU, arm = t => [Math.cos(t) * 50, Math.sin(t) * -40 + 4], kick = t => [-96, 46 + Math.sin(t) * 9, -82];
+  return pose({
+    p: [-20, 62 + Math.sin(a * 2) * 1.5], hy: 8 + Math.sin(a) * 24, cy: 10 + Math.sin(a) * 40, ln: 82, cv: 0, hd: [0, 0, -2],
+    na: arm(a), fa: arm(a + Math.PI), nh: 'flat', fh: 'flat', ne: Math.sin(a) < 0 ? -1 : 1, fe: Math.sin(a) > 0 ? -1 : 1,
+    nl: kick(a * 3), fl: kick(a * 3 + Math.PI), front: ['na'], face: 'grit', sway: 1,
+  });
+}
+
+/** Flat out, arms pumping against the legs, phase 0..1 of two strides. */
+export function sprintPose(phase) {
+  const a = phase * TAU, s = Math.sin(a), arm = k => [8 + k * 25, -25 + Math.abs(k) * 5 + Math.max(0, k) * 11];
+  return runPose(pose({ p: [4, 82], hy: 16 + s * 10, cy: 26 - s * 24, ln: 17, cv: 2, hd: [0, 0, -4], na: arm(-s), fa: arm(s), nh: 'flat', fh: 'flat', front: ['na'], face: 'grit', sway: 1 }), phase);
+}

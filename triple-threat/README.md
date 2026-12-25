@@ -1,7 +1,7 @@
 # Triple Threat
 
 A one-on-one arcade fighting game for the web browser, with three original
-fighters: **Max** the lifter, **Brady** the god and **Jon** the angler. Fight
+fighters: **Max** the triathlete, **Brady** the god and **Jon** the angler. Fight
 the computer or a friend on the same keyboard. Nothing to install, no internet
 needed, and it also works on phones, tablets and with game controllers.
 
@@ -32,13 +32,13 @@ power to try every move.
 
 ## Fighters
 
-| | Max, the lifter | Brady, the god | Jon, the angler |
+| | Max, the triathlete | Brady, the god | Jon, the angler |
 |---|---|---|---|
-| Special | **Plate Toss** slings a weight plate | **Thunderbolt** calls down lightning | **Cast and Hook** reels them in |
-| Toward + special | **Bar Rush** charges behind a loaded bar | **Bow Down** forces them to their knees | **Tackle** goes shoulder first |
-| Up or down + special | **Clean and Press** beats jump attacks | **Ascend** rises in a pillar of light | **Fly Cast** snags jumpers |
-| Power-up | **The Pump** hits harder, shrugs off hits | **God Mode** heals, everyone must bow | **Heavy Line** reaches across the screen |
-| Super | **One-Rep Max** | **Judgment Day** | **Catch of the Day** |
+| Special | **Disc Wheel** slings a spinning race wheel | **Thunderbolt** calls down lightning | **Cast and Hook** reels them in |
+| Toward + special | **Bike Charge** rides his race bike straight into them | **Bow Down** forces them to their knees | **Tackle** goes shoulder first |
+| Up or down + special | **Butterfly** bursts out of the water, beats jump attacks | **Ascend** rises in a pillar of light | **Fly Cast** snags jumpers |
+| Power-up | **Race Mode** faster, stronger, shrugs off hits | **God Mode** heals, everyone must bow | **Heavy Line** reaches across the screen |
+| Super | **Swim Bike Run** | **Judgment Day** | **Catch of the Day** |
 
 Items also drop in during a round: health, power, damage, speed and a shield.
 
@@ -74,8 +74,11 @@ computer is).
 
 ## Where things come from
 
-- **Fighters, stages and objects** are original 3D sculptures, rendered to
-  pictures for this game. The sculpting programs are not part of this folder.
+- **Fighters** are 3D characters made for this game in [Blender](https://www.blender.org),
+  starting from the free body, clothes and textures of
+  [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0),
+  and rendered to pictures. **Stages and objects** are original 3D models. The
+  programs that make the pictures are not part of this folder.
 - **Sounds, music and the announcer** are made from scratch by `tools/sound`.
 - **Fonts** are Anton and Barlow Condensed, both under the SIL Open Font
   License; see `assets/fonts`.

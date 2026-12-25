@@ -1,6 +1,6 @@
 /** One match: two fighters, everything flying around them, the referee and the clock. No drawing, no sound. */
 import { CHIP, HITS } from './moves.js';
-import { BOW_REST, Dice, MAX_JUGGLE, MAX_ROUNDS, METER, PICKUPS, PICKUP_GAP, PICKUP_LIFE, PUMP, ROUND_SECONDS, SCALING, STAGE, WINS_NEEDED } from './rules.js';
+import { BOW_REST, Dice, MAX_JUGGLE, MAX_ROUNDS, METER, PICKUPS, PICKUP_GAP, PICKUP_LIFE, RACE, ROUND_SECONDS, SCALING, STAGE, WINS_NEEDED } from './rules.js';
 import { Fighter } from './fighter.js';
 import { SHOTS } from './shots.js';
 import { STATES } from './states.js';
@@ -28,7 +28,7 @@ export class Match {
   get middle() { return (this.fighters[0].x + this.fighters[1].x) / 2; }
   get winner() { const [a, b] = this.fighters; return a.wins === b.wins ? null : a.wins > b.wins ? a : b; }
   /** The shot a fighter still has out; most moves allow only one. */
-  shotOf(f) { return this.shots.find(s => s.by === f && !s.dead && (s.type === 'plate' || s.type === 'hook' || s.type === 'wave' || (s.type === 'bolt' && s.t < SHOTS.bolt.lock))); }
+  shotOf(f) { return this.shots.find(s => s.by === f && !s.dead && (s.type === 'wheel' || s.type === 'hook' || s.type === 'wave' || (s.type === 'bolt' && s.t < SHOTS.bolt.lock))); }
 
   touches(f, box) { return f.bodies.some(b => overlap(b, box)); }
 
@@ -42,7 +42,7 @@ export class Match {
   threatens(foe, f) {
     const near = Math.abs(foe.x - f.x);
     if (foe.move && !foe.move.grab && !foe.touched && near < (foe.move.special || foe.move.super ? 300 : 175)) return true;
-    return this.shots.some(s => s.by === foe && !s.dead && (s.type === 'bolt' || s.type === 'smite' || Math.abs(s.x - f.x) < 150));
+    return this.shots.some(s => s.by === foe && !s.dead && !s.tame && (s.type === 'bolt' || s.type === 'smite' || Math.abs(s.x - f.x) < 150));
   }
 
   emit(type, data = {}) { this.events.push({ type, ...data }); }
@@ -176,8 +176,8 @@ export class Match {
       this.emit('block', spot);
       if (to.hp > 0) return 'block';
     } else if (to.id === 'max' && to.powered && to.armor <= 0 && soft) {
-      const dmg = hit.dmg * PUMP.take * by.damage;
-      to.hp = Math.max(1, to.hp - dmg); to.armor = PUMP.armor;
+      const dmg = hit.dmg * RACE.take * by.damage;
+      to.hp = Math.max(1, to.hp - dmg); to.armor = RACE.armor;
       to.gain(dmg * METER.take);
       this.#freeze(hit.stop);
       this.emit('armor', { ...spot, dmg });
@@ -203,6 +203,14 @@ export class Match {
   }
 
   #freeze(ticks) { this.stop = Math.max(this.stop, ticks); }
+
+  /** A fighter runs into someone with their whole body: `area` as in MOVES. */
+  ram(f, foe, hit, area) {
+    const box = f.place(area);
+    if (!this.touches(foe, box)) return null;
+    f.touched = this.strike(f, foe, hit, [foe.x - f.face * 12, Math.min(box[3], foe.heart[1])]);
+    return f.touched;
+  }
 
   /** With their back to the wall, it is the attacker who slides away. */
   #recoil(by, to, dir, hit, shot) {

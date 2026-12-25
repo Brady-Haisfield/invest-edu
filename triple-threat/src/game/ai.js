@@ -68,7 +68,7 @@ const FINISH = { max: ['updown', 'forward', 'forward'], brady: ['forward', 'neut
 /** States in which the opponent is out of reach of everything. */
 const FLOORED = new Set(['flying', 'down', 'squashed', 'getup']);
 /** The enormous things supers throw: hard to believe, so harder to block. */
-const GIANT = new Set(['barbell', 'smite', 'fish']);
+const GIANT = new Set(['smite', 'fish']);
 
 export class Brain {
   /** @param {'easy'|'normal'|'hard'} level */
@@ -140,9 +140,9 @@ export class Brain {
   #defend(m, f, foe, seen, dist) {
     if (!seen) return null;
     const { skill, dice } = this;
-    const shot = m.shots.find(s => s.by === foe && !s.dead && s.t > skill.delay * 0.6 && (s.type === 'bolt' || s.type === 'smite' || s.type === 'fish' || (s.type === 'barbell' && s.phase === 'air') || (Math.abs(s.x - f.x) < 120 && s.phase !== 'in' && s.phase !== 'stuck' && s.phase !== 'down')));
+    const shot = m.shots.find(s => s.by === foe && !s.dead && !s.tame && s.t > skill.delay * 0.6 && (s.type === 'bolt' || s.type === 'smite' || s.type === 'fish' || (Math.abs(s.x - f.x) < 120 && s.phase !== 'in' && s.phase !== 'stuck')));
     if (shot) {
-      const how = this.#answer(shot, () => dice.chance(skill.guard * (GIANT.has(shot.type) || shot.big ? 0.55 : 1)) ? (shot.type === 'bolt' && dice.chance(0.5) ? 'dodge' : (shot.type === 'plate' || shot.type === 'wave') && dice.chance(0.3) ? 'hop' : 'block') : 'miss');
+      const how = this.#answer(shot, () => dice.chance(skill.guard * (GIANT.has(shot.type) || shot.big ? 0.55 : 1)) ? (shot.type === 'bolt' && dice.chance(0.5) ? 'dodge' : (shot.type === 'wheel' || shot.type === 'wave') && dice.chance(0.3) ? 'hop' : 'block') : 'miss');
       if (how === 'dodge') return shot.t % 5 < 3 ? 'out' : '';
       if (how === 'hop' && Math.abs(shot.x - f.x) < 105 && f.state === 'free') return 'in up';
       if (how === 'block') return 'out';
@@ -152,8 +152,8 @@ export class Brain {
       if (how === 'swat' && dist < 135 && f.state === 'free') return this.memory.length % 2 ? 'down special' : 'down';
       if (how === 'block') return 'out';
     }
-    // what flies through the air was judged above; only the order to kneel comes from the fighter
-    if (seen.move && !seen.move.grab && !seen.move.shot && (!seen.move.super || seen.move.state === 'judge') && dist < (seen.move.special || seen.move.super ? 320 : 190)) {
+    // what flies through the air was judged above
+    if (seen.move && !seen.move.grab && !seen.move.shot && seen.move.state !== 'bigCast' && dist < (seen.move.special || seen.move.super ? 320 : 190)) {
       const how = this.#answer(seen.serial, () => dice.chance(skill.guard * (seen.move.super ? 0.55 : 1)) ? (dice.chance(skill.wits) || !seen.move.level ? 'right' : 'wrong') : 'miss');
       if (how !== 'miss') return (seen.move.level === 'low') === (how === 'right') ? 'out down' : 'out';
     }

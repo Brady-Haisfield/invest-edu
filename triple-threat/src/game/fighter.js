@@ -1,7 +1,7 @@
 /** One fighter: position, health, power, and which drawing is showing. What they are doing lives in states.js. */
 import { Controls } from './controls.js';
 import { MOVES } from './moves.js';
-import { GOD, GRAVITY, METER, POWER_TICKS, PUMP, ROSTER } from './rules.js';
+import { GOD, GRAVITY, METER, POWER_TICKS, RACE, ROSTER } from './rules.js';
 import { sheet } from './sheet.js';
 
 /** Index of the drawing showing `at` ticks into an animation. */
@@ -136,8 +136,9 @@ export class Fighter {
   get alive() { return this.hp > 0; }
   get airborne() { return this.y > 0.5; }
   get powered() { return this.power > 0; }
-  get damage() { return (this.id === 'max' && this.powered ? PUMP.damage : 1) * (this.buffs.glove > 0 ? 1.3 : 1); }
-  get speed() { return this.buffs.kicks > 0 ? 1.28 : 1; }
+  get racing() { return this.id === 'max' && this.powered; }
+  get damage() { return (this.racing ? RACE.damage : 1) * (this.buffs.glove > 0 ? 1.3 : 1); }
+  get speed() { return (this.racing ? RACE.speed : 1) * (this.buffs.kicks > 0 ? 1.28 : 1); }
   /** Holding away from the opponent. */
   retreats(foe) { return this.controls.dir !== 0 && this.controls.dir === (this.x < foe.x ? -1 : 1); }
 

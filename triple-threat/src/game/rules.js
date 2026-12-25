@@ -14,7 +14,7 @@ export const MAX_ROUNDS = 5;
 
 export const METER = { max: 100, power: 50, super: 100, deal: 0.1, take: 0.08 };
 export const POWER_TICKS = 480;
-export const PUMP = { damage: 1.2, armor: 160, take: 0.65 };  // shrugs off one hit every `armor` ticks
+export const RACE = { damage: 1.08, speed: 1.1, armor: 200, take: 0.7 };  // shrugs off one hit every `armor` ticks
 export const GOD = { heal: 0.3 };
 export const BOW_REST = 210; // ticks before the same fighter can be made to bow again
 
@@ -24,14 +24,14 @@ export const MAX_JUGGLE = 3;
 
 export const ROSTER = {
   max: {
-    name: 'MAX', title: 'THE LIFTER', hp: 1010, walk: 2.9, back: 2.3, dash: 7.6, jump: 12.5, leap: 3.6,
-    moves: { neutral: 'plateToss', forward: 'barRush', updown: 'cleanPress' },
-    power: { name: 'THE PUMP', blurb: 'Swells up, hits harder and shrugs off a hit every few seconds.' },
-    super: { name: 'ONE-REP MAX', blurb: 'Lifts a ridiculous barbell and drops it on the opponent.' },
-    quote: 'THAT WAS MY WARM-UP SET.',
+    name: 'MAX', title: 'THE TRIATHLETE', hp: 965, walk: 2.9, back: 2.3, dash: 7.6, jump: 12.5, leap: 3.6,
+    moves: { neutral: 'discWheel', forward: 'bikeCharge', updown: 'butterfly' },
+    power: { name: 'RACE MODE', blurb: 'Race suit on: faster, stronger, and shrugs off a hit every few seconds.' },
+    super: { name: 'SWIM BIKE RUN', blurb: 'A whole triathlon, straight through the opponent.' },
+    quote: 'THAT WAS JUST THE WARM-UP LAP.',
   },
   brady: {
-    name: 'BRADY', title: 'THE GOD', hp: 1015, walk: 3.1, back: 2.6, dash: 8, jump: 13.2, leap: 3.8,
+    name: 'BRADY', title: 'THE GOD', hp: 1030, walk: 3.1, back: 2.6, dash: 8, jump: 13.2, leap: 3.8,
     moves: { neutral: 'thunderbolt', forward: 'bowDown', updown: 'ascend' },
     power: { name: 'GOD MODE', blurb: 'Halo, robe and golden glow. Heals slowly, and everyone must bow.' },
     super: { name: 'JUDGMENT DAY', blurb: 'The sky goes dark, the opponent bows, and Brady smites them.' },

@@ -6,12 +6,12 @@
  * voice = spoken by the announcer.
  */
 const HITS = {
-  punch: ['punch1', 'punch2', 'punch3'], kick: ['kick1', 'kick2'], special: ['heavy1', 'heavy2'], plate: ['clang'], hook: ['hook'], wave: ['chime'],
-  bolt: ['zap'], smite: ['zap'], barbell: ['heavy2', 'clang'], fish: ['heavy1', 'slap'],
+  punch: ['punch1', 'punch2', 'punch3'], kick: ['kick1', 'kick2'], special: ['heavy1', 'heavy2'], wheel: ['clang'], hook: ['hook'], wave: ['chime'],
+  bolt: ['zap'], smite: ['zap'], fish: ['heavy1', 'slap'],
 };
-const SPECIALS = { 'PLATE TOSS': 'throw', 'BAR RUSH': 'charge', 'CLEAN AND PRESS': 'lift', THUNDERBOLT: 'spark', 'BOW DOWN': 'wave', ASCEND: 'rise', 'CAST AND HOOK': 'cast', TACKLE: 'charge', 'FLY CAST': 'whip' };
+const SPECIALS = { 'DISC WHEEL': 'throw', 'BIKE CHARGE': 'bike', BUTTERFLY: 'lift', THUNDERBOLT: 'spark', 'BOW DOWN': 'wave', ASCEND: 'rise', 'CAST AND HOOK': 'cast', TACKLE: 'charge', 'FLY CAST': 'whip' };
 const POWERS = { max: 'powerMax', brady: 'powerBrady', jon: 'powerJon' };
-const SUPERS = { max: 'oneRepMax', brady: 'judgmentDay', jon: 'catchOfTheDay' }, POWER_WORDS = { max: 'thePump', brady: 'godMode', jon: 'heavyLine' };
+const SUPERS = { max: 'swimBikeRun', brady: 'judgmentDay', jon: 'catchOfTheDay' }, POWER_WORDS = { max: 'raceMode', brady: 'godMode', jon: 'heavyLine' };
 
 let turn = 0;
 /** Never the same punch twice in a row. */
@@ -29,7 +29,7 @@ const CUES = {
   power: e => [at('gather', e.who.x)],
   transform: e => [at(POWERS[e.who.id], null), say(POWER_WORDS[e.who.id])],
   powerdown: e => [at('fade', e.who.x, 0.7)],
-  hit: e => [at(vary(HITS[e.kind] ?? HITS.punch), e.x, e.big ? 1 : 0.85, e.big ? 0.94 : 1), ...(e.big && e.kind !== 'plate' ? [at('thud', e.x, 0.8)] : [])],
+  hit: e => [at(vary(HITS[e.kind] ?? HITS.punch), e.x, e.big ? 1 : 0.85, e.big ? 0.94 : 1), ...(e.big && e.kind !== 'wheel' ? [at('thud', e.x, 0.8)] : [])],
   block: e => [at('block', e.x, 0.8)],
   armor: e => [at('clang', e.x, 0.7, 0.8), at('block', e.x, 0.8, 0.8)],
   shield: e => [at('glass', e.x)],
@@ -43,9 +43,9 @@ const CUES = {
   hooked: e => [at('reel', e.who.x, 0.9, 1.25)],
   quake: e => [at(e.size > 10 ? 'quakeBig' : 'quake', e.x)],
   splash: e => [at('splash', e.x)],
-  heave: e => [at('swishBig', e.who.x, 1, 0.7)],
+  surge: e => [at('splash', e.who.x, 0.9, 1.1)],
   pillar: e => [at('pillar', e.who.x, 0.9)],
-  rush: e => [at('dash', e.who.x, 0.9, 0.85)],
+  rush: e => [at('dash', e.who.x, 0.9, 0.85), ...(e.who.id === 'max' && e.who.state === 'triathlon' ? [at('bike', e.who.x)] : [])],
   dash: e => [at('dash', e.who.x, 0.5)],
   jump: e => [at('jump', e.who.x, 0.45)],
   land: e => [at('step', e.who.x, 0.5)],

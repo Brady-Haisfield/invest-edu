@@ -111,6 +111,7 @@ EFFECTS = {
     'swishBig': lambda: layers((0, whoosh(.3, 260, 1700, 420)), (0, whoosh(.3, 120, 420, 160) * .8)),
     'throw': lambda: whoosh(.42, 350, 1900, 700, .8) * (.62 + .38 * np.sin(2 * np.pi * 17 * clock(size(.42)))),
     'charge': lambda: layers((0, whoosh(.5, 180, 1400, 500)), (0, blow(110, 42, .07, 200, 900, .04) * .55), (.15, blow(105, 40, .07, 200, 900, .04) * .6), (.29, blow(115, 42, .08, 200, 900, .04) * .7)),
+    'bike': lambda: layers((0, whoosh(.62, 260, 2300, 800, .9) * .9), (0, clicks(.55, 46, 30, (2600, 7200), .006) * .55), (0, low(n_(.6), 420) * fade(size(.6), .3) * .7)),
     'lift': lambda: layers((0, whoosh(.36, 220, 2100, 1100, .9, .75)), (.03, clicks(.2, 24, 34, (1500, 4200), .008) * .3), (.2, bell(620, size(.4), PLATE, .07) * .16)),
     'dash': lambda: layers((0, whoosh(.2, 200, 900, 300)), (0, low(n_(.09), 700) * fade(size(.09), .02) * 1.2)),
     'jump': lambda: layers((0, whoosh(.18, 350, 1500, 900, .8, .6) * .8), (0, low(n_(.06), 500) * fade(size(.06), .016))),
@@ -161,7 +162,7 @@ EFFECTS = {
 # How loud each one feels (dB), so that a footstep is never as loud as thunder.
 LOUD = {
     'punch1': -13, 'punch2': -13, 'punch3': -13, 'kick1': -12, 'kick2': -12, 'heavy1': -9.5, 'heavy2': -9.5, 'thud': -16, 'slap': -11, 'clang': -13, 'hook': -13, 'chime': -14, 'zap': -12,
-    'swish': -23, 'swishBig': -19, 'throw': -19, 'charge': -17, 'lift': -18, 'dash': -22, 'jump': -25, 'step': -25, 'fall': -14, 'grab': -18, 'whip': -16, 'cast': -18, 'reel': -20,
+    'swish': -23, 'swishBig': -19, 'throw': -19, 'charge': -17, 'bike': -17, 'lift': -18, 'dash': -22, 'jump': -25, 'step': -25, 'fall': -14, 'grab': -18, 'whip': -16, 'cast': -18, 'reel': -20,
     'block': -15, 'glass': -13, 'rubble': -20, 'spark': -18, 'charge2': -21, 'thunder': -11, 'thunderBig': -7.5, 'wave': -15, 'choir': -15, 'choirBig': -13, 'rise': -16, 'pillar': -14,
     'quake': -13, 'quakeBig': -8, 'splash': -11, 'gather': -17, 'powerMax': -10, 'powerBrady': -11, 'powerJon': -11, 'fade': -19, 'cutIn': -10, 'gong': -14, 'ko': -7, 'bigHit': -9, 'versus': -9,
     'move': -24, 'ok': -18, 'back': -22, 'lock': -14, 'drop': -21, 'pickup': -17, 'tick': -20,

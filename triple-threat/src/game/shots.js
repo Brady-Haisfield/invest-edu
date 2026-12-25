@@ -1,9 +1,9 @@
 /**
- * Things that act on their own once a fighter lets go of them: plates, bolts,
+ * Things that act on their own once a fighter lets go of them: wheels, bolts,
  * waves, hooks, and the enormous objects of the supers.
  *
  * Each kind has `cast` (create it) and `tick` (one step). `t` counts ticks
- * since creation; set `dead` to remove a shot.
+ * since creation; set `dead` to remove a shot. `tame` ones cannot hurt anybody.
  */
 import { HITS } from './moves.js';
 import { STAGE } from './rules.js';
@@ -11,19 +11,37 @@ import { STAGE } from './rules.js';
 const clampX = x => Math.max(STAGE.edge, Math.min(STAGE.w - STAGE.edge, x));
 
 export const SHOTS = {
-  /** Max: a spinning weight plate. */
-  plate: {
+  /** Max: a spinning race wheel. */
+  wheel: {
     cast(f, m) {
       const [x, y] = f.point('nh');
-      m.launch({ type: 'plate', by: f, x: x + f.face * 4, y: y + 2, vx: f.face * 6.8, vy: 0.5, solid: true });
+      m.launch({ type: 'wheel', by: f, x: x + f.face * 4, y: y - 4, vx: f.face * 6.8, vy: 0.5, solid: true });
     },
     tick(s, m) {
       s.x += s.vx; s.y += s.vy; s.vy -= 0.035;
-      const box = [s.x - 13, s.y - 13, s.x + 13, s.y + 13], foe = m.foe(s.by);
-      const other = m.shots.find(o => o !== s && o.solid && !o.dead && o.by !== s.by && Math.abs(o.x - s.x) < 24);
+      const box = [s.x - 16, s.y - 16, s.x + 16, s.y + 16], foe = m.foe(s.by);
+      const other = m.shots.find(o => o !== s && o.solid && !o.dead && o.by !== s.by && Math.abs(o.x - s.x) < 30);
       if (other) { s.dead = other.dead = true; m.emit('clash', { x: (s.x + other.x) / 2, y: s.y }); return; }
-      if (m.touches(foe, box) && m.strike(s.by, foe, HITS.plate, [s.x, s.y], s)) { s.dead = true; m.emit('shatter', { kind: 'plate', x: s.x, y: s.y, dir: Math.sign(s.vx) }); }
+      if (m.touches(foe, box) && m.strike(s.by, foe, HITS.wheel, [s.x, s.y], s)) { s.dead = true; m.emit('shatter', { kind: 'wheel', x: s.x, y: s.y, dir: Math.sign(s.vx) }); }
       if (s.x < -30 || s.x > STAGE.w + 30 || Math.abs(s.x - m.middle) > 390) s.dead = true;
+    },
+  },
+
+  /** Max has jumped off: the bike rolls on by itself and falls over. Hurts nobody. */
+  bike: {
+    over: 34,
+    cast(f, m) { m.launch({ type: 'bike', by: f, x: f.x, y: 0, vx: f.face * (f.touched ? 1.5 : 5), face: f.face, tame: true }); },
+    tick(s) { s.x += s.vx; s.vx *= 0.93; if (s.t > SHOTS.bike.over) s.dead = true; },
+  },
+
+  /** The wave Max swims on. It follows him, then runs out. */
+  surf: {
+    over: 18,
+    cast(f, m) { m.launch({ type: 'surf', by: f, x: f.x, y: 0, vx: f.face * 9, left: SHOTS.surf.over, tame: true }); },
+    tick(s) {
+      if (s.by.anim === 'crawl' && s.left === SHOTS.surf.over) { s.x = s.by.x; return; }
+      s.x += s.vx * 0.5; s.vx *= 0.9;
+      if (--s.left <= 0) s.dead = true;
     },
   },
 
@@ -109,34 +127,6 @@ export const SHOTS = {
         m.strike(s.by, foe, final ? HITS.judgmentEnd : HITS.judgment, [foe.x, foe.y + 100], s);
       }
       if (s.t > over) s.dead = true;
-    },
-  },
-
-  /** One-Rep Max: far too much weight, first held, then dropped on someone. */
-  barbell: {
-    flight: 25, rest: 54,
-    cast(f, m) { m.launch({ type: 'barbell', by: f, x: f.x, y: 40, phase: 'held', turn: 0 }); },
-    tick(s, m) {
-      const f = s.by, foe = m.foe(f), { flight, rest } = SHOTS.barbell;
-      if (s.phase === 'held') {
-        const [ax, ay] = f.point('nh'), [bx, by] = f.point('fh');
-        s.x = (ax + bx) / 2; s.y = (ay + by) / 2 + 4;
-        if (f.state !== 'overload') s.dead = true;
-        if (f.move && f.frame.go) {
-          const d = Math.max(70, Math.min(430, (foe.x - f.x) * f.face));
-          Object.assign(s, { phase: 'air', t: 0, ox: s.x, oy: Math.max(s.y, 190), tx: clampX(f.x + d * f.face) });
-        }
-      } else if (s.phase === 'air') {
-        const k = s.t / flight;
-        s.x = s.ox + (s.tx - s.ox) * k;
-        s.y = s.oy + (46 - s.oy) * k * k + Math.sin(k * Math.PI) * 74;
-        s.turn = Math.sin(k * Math.PI) * -14 * f.face;
-        if (s.t >= flight) {
-          Object.assign(s, { phase: 'down', t: 0, y: 46, turn: 0 });
-          m.emit('quake', { size: 16, x: s.x });
-          if (Math.abs(foe.x - s.x) < 78 && foe.y < 170) m.strike(f, foe, HITS.barbell, [foe.x, foe.y + 90], s);
-        }
-      } else if (s.t > rest) s.dead = true;
     },
   },
 

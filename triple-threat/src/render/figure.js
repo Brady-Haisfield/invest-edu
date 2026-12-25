@@ -23,7 +23,7 @@ function outline(p, color) {
   return outlineCanvas;
 }
 
-const QUICK = new Set(['rush', 'dashF', 'dashB', 'ascend']);
+const QUICK = new Set(['rush', 'sprint', 'dashF', 'dashB', 'ascend']);
 
 export class Figure {
   /** @param {{base:object, power:object}} forms  drawings for the normal and powered-up look */

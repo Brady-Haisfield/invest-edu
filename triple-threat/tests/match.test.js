@@ -43,9 +43,9 @@ test('two taps dash, slow taps walk', () => {
 
 test('the direction counts from the moment a button goes down', () => {
   const m = ready({ gap: 74 }); play(m, 'punch:2 -:6 right+special:1', '', 9); // pressed too early, and already let go
-  assert.equal(m.fighters[0].move?.name, 'BAR RUSH');
+  assert.equal(m.fighters[0].move?.name, 'BIKE CHARGE');
   const late = ready({ gap: 74 }); play(late, 'punch:2 -:6 special:2 right+special:1', '', 9); // direction a hair after the button
-  assert.equal(late.fighters[0].move?.name, 'BAR RUSH');
+  assert.equal(late.fighters[0].move?.name, 'BIKE CHARGE');
 });
 
 test('later hits of a combo hurt less', () => {

@@ -12,6 +12,26 @@ import { SHOTS } from './shots.js';
 
 const BREAK = 9; // ticks after being grabbed in which punch and kick together still break free
 
+/** The three legs of Swim Bike Run. The last one ends in a flying kick. */
+const LEGS = [
+  { anim: 'crawl', speed: 9.6, reach: 44, hit: HITS.swim, area: [-10, 10, 74, 140], start: 'surf', event: 'surge' },
+  { anim: 'rush', speed: 11, reach: 42, hit: HITS.bike, area: [8, 12, 88, 150], event: 'rush' },
+  { anim: 'sprint', speed: 9.6, reach: 26, event: 'dash' },
+];
+
+/** On to the next leg, facing whichever way the opponent went. */
+function nextLeg(f, m) {
+  if (LEGS[f.leg]?.anim === 'rush') SHOTS.bike.cast(f, m);
+  Object.assign(f, { leg: f.leg + 1, touched: null, vx: 0 });
+  f.faceTo(m.foe(f));
+  f.heading = f.face;
+  const leg = LEGS[f.leg];
+  if (!leg) { f.play('finish'); m.emit('jump', { who: f }); return; }
+  f.play(leg.anim);
+  if (leg.start) SHOTS[leg.start].cast(f, m);
+  m.emit(leg.event, { who: f });
+}
+
 /** Start a move. */
 export function begin(f, m, move) {
   Object.assign(f, { move, touched: null, hits: move.hits || 1, gap: 0, low: !!move.crouch });
@@ -140,6 +160,7 @@ export const STATES = {
       const { move, controls: c } = f;
       f.slide();
       if (f.releases && move.shot) SHOTS[move.shot].cast(f, m);
+      if (f.releases && move.bursts) m.emit(move.bursts, { who: f });
       if (move.step) { // spread over the wind-up
         const windup = f.timeline.frames.find(d => d.hit).at;
         if (f.at < windup) f.x += f.face * move.step / windup * f.speed;
@@ -152,7 +173,7 @@ export const STATES = {
     },
   },
 
-  /** Bar Rush and Tackle: run until something gets in the way. */
+  /** Bike Charge and Tackle: go until something gets in the way. */
   charge: {
     tick(f, m) {
       if (f.anim === 'rushEnd') { f.slide(); if (f.finished) f.relax(); return; }
@@ -160,6 +181,7 @@ export const STATES = {
       f.x += f.face * f.move.speed * f.speed;
       if (f.touched || f.at >= f.move.reach || m.atWall(f, f.face)) {
         f.vx = f.face * (f.touched && f.touched !== 'hit' ? -5 : 3);
+        if (f.move.leaves) SHOTS[f.move.leaves].cast(f, m);
         f.play('rushEnd');
       }
     },
@@ -226,12 +248,25 @@ export const STATES = {
 
   /* --------------------------------------------------------------- supers */
 
-  /** One-Rep Max. */
-  overload: {
+  /** Swim Bike Run: three legs, one after the other, each with a hit of its own. */
+  triathlon: {
     tick(f, m) {
-      if (f.t === 0) SHOTS.barbell.cast(f, m);
-      if (f.releases) m.emit('heave', { who: f });
-      if (f.finished) f.relax();
+      const foe = m.foe(f);
+      if (f.t === 0) f.leg = -1;
+      if (f.anim === 'finish') {
+        if (f.frame.hit && !f.touched) { f.x += f.face * 7; m.ram(f, foe, HITS.finish, [10, 40, 112, 150]); }
+        f.slide();
+        if (f.finished) f.relax();
+        return;
+      }
+      if (!m.live) { f.relax(); return; }
+      f.safe = Math.max(f.safe, 2);
+      if (f.leg < 0) { if (f.finished) nextLeg(f, m); return; }
+      const { speed, reach, hit, area } = LEGS[f.leg];
+      f.x += f.face * speed;
+      if (hit && !f.touched && m.ram(f, foe, hit, area)) f.at = Math.max(f.at, reach - 5); // carries on for a moment
+      const near = (foe.x - f.x) * f.face;
+      if (f.at >= reach || m.atWall(f, f.face) || (!hit && near < 104)) nextLeg(f, m);
     },
   },
 

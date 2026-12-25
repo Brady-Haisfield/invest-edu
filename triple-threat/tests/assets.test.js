@@ -17,8 +17,8 @@ test('every sound in the list has a file, and the loops are sane', () => {
 
 test('every event of a match has sounds that exist', () => {
   const people = FIGHTERS.map(id => ({ id, x: 500, name: ROSTER[id].name })), known = new Set(sounds.clips);
-  const types = ['round', 'fight', 'swing', 'special', 'super', 'power', 'transform', 'powerdown', 'hit', 'block', 'armor', 'shield', 'clash', 'shatter', 'mark', 'bolt', 'bow', 'command', 'castLine', 'hooked', 'quake', 'splash', 'heave', 'pillar', 'rush', 'dash', 'jump', 'land', 'crash', 'grab', 'drop', 'pickup', 'tick', 'timeup', 'ko', 'winner'];
-  for (const type of types) for (const who of people) for (const move of Object.values(MOVES)) for (const kind of ['punch', 'kick', 'special', 'plate', 'hook', 'wave', 'bolt', 'smite', 'barbell', 'fish']) for (const big of [false, true]) {
+  const types = ['round', 'fight', 'swing', 'special', 'super', 'power', 'transform', 'powerdown', 'hit', 'block', 'armor', 'shield', 'clash', 'shatter', 'mark', 'bolt', 'bow', 'command', 'castLine', 'hooked', 'quake', 'splash', 'surge', 'pillar', 'rush', 'dash', 'jump', 'land', 'crash', 'grab', 'drop', 'pickup', 'tick', 'timeup', 'ko', 'winner'];
+  for (const type of types) for (const who of people) for (const move of Object.values(MOVES)) for (const kind of ['punch', 'kick', 'special', 'wheel', 'hook', 'wave', 'bolt', 'smite', 'fish']) for (const big of [false, true]) {
     const cues = cuesFor({ type, who, move, kind, big, n: 1, x: 500, size: big ? 16 : 6, both: big, final: big, perfect: big });
     assert.ok(cues.length, type);
     for (const cue of cues) assert.ok(known.has(cue.voice ? `say-${cue.name}` : cue.name), `${type}: ${cue.name}`);

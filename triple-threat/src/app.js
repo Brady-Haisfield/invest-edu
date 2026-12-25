@@ -24,7 +24,7 @@ export class App {
 
   /** The largest 16:9 picture that fits; in portrait it sits at the top with room for the buttons below. */
   layout() {
-    const { innerWidth: w, innerHeight: h } = window, tall = h > w * 1.05, wide = Math.min(w, h * 16 / 9), high = wide * 9 / 16, sharp = Math.max(1, Math.min(3, wide * Math.min(2, devicePixelRatio || 1) / 640) * this.detail);
+    const { innerWidth: w, innerHeight: h } = window, tall = h > w * 1.05, wide = Math.min(w, h * 16 / 9), high = wide * 9 / 16, sharp = Math.max(1, Math.min(4, wide * Math.min(2, devicePixelRatio || 1) / 640) * this.detail);
     document.body.classList.toggle('tall', tall);
     Object.assign(this.canvas.style, { width: `${wide}px`, height: `${high}px`, left: `${(w - wide) / 2}px`, top: `${tall ? Math.min(h * 0.1, h - high) : (h - high) / 2}px` });
     document.body.style.setProperty('--below', `${(tall ? Math.min(h * 0.1, h - high) : 0) + high}px`);

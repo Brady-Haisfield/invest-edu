@@ -12,7 +12,7 @@ const loading = document.getElementById('loading');
 try {
   const small = Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio || 1) < 620; // phones: open drawings at a smaller size
   const options = new Options(), touch = new TouchPad(document.getElementById('pad')), sound = new Sound(options), input = new Input(window, touch);
-  const art = new Art(small ? { shrink: 0.62, budget: 14e6 } : { budget: 44e6 });
+  const art = new Art(small ? { shrink: 0.47, budget: 14e6 } : { budget: 60e6 });
   await art.first();
   const app = new App(document.getElementById('game'), { options, touch, sound, input, art });
   input.onUse = () => sound.wake();

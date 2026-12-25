@@ -116,7 +116,7 @@ test('Catch of the Day hooks first, then the fish lands', () => {
   assert.ok(order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), String(order));
 });
 
-test('The Pump shrugs off a hit without stopping', () => {
+test('Race Mode shrugs off a hit without stopping', () => {
   const m = ready({ ids: ['max', 'jon'], gap: 80 }), f = m.fighters[0]; f.power = 300;
   const events = play(m, '-:20', 'punch:2 -:20');
   assert.equal(count(events, 'armor'), 1);
@@ -124,7 +124,28 @@ test('The Pump shrugs off a hit without stopping', () => {
   assert.ok(f.hp < f.stats.hp);
 });
 
-test('two plates smash each other', () => {
+test('Swim Bike Run hits three times, and three times into a guard', () => {
+  for (const [guard, kind] of [['', 'hit'], ['right:260', 'block']]) {
+    for (const gap of [90, 260]) {
+      const m = ready({ ids: ['max', 'jon'], gap }), [f, foe] = m.fighters; f.meter = 100;
+      const events = play(m, 'super:2', guard, 260);
+      assert.equal(count(events, kind), 3, `${kind} from ${gap}`);
+      assert.equal(f.state, 'free');
+      assert.ok(kind === 'hit' ? foe.hp < 760 : foe.hp > 940, String(foe.hp));
+    }
+  }
+});
+
+test('Max gets off his bike, and the empty bike hurts nobody', () => {
+  const m = ready({ ids: ['max', 'jon'], gap: 480 });
+  play(m, 'right+special:2', '', 44);
+  assert.ok(m.shots.some(s => s.type === 'bike'));
+  const events = play(m, '', '', 60);
+  assert.equal(count(events, 'hit'), 0);
+  assert.equal(m.shots.length, 0);
+});
+
+test('two wheels smash each other', () => {
   const events = play(ready({ ids: ['max', 'max'], gap: 330 }), 'special:2', 'special:2 -:90');
   assert.equal(count(events, 'clash'), 1);
   assert.equal(count(events, 'hit'), 0);
@@ -138,6 +159,6 @@ test('Fly Cast snags someone out of the air', () => {
 
 test('specials cancel a normal that connected, and only then', () => {
   const near = ready({ gap: 74 }), far = ready({ gap: 260 });
-  play(near, 'punch:2 -:9 right+special:2', '', 6); assert.equal(near.fighters[0].move?.name, 'BAR RUSH');
-  play(far, 'punch:2 -:4 right+special:2', '', 1); assert.notEqual(far.fighters[0].move?.name, 'BAR RUSH');
+  play(near, 'punch:2 -:9 right+special:2', '', 6); assert.equal(near.fighters[0].move?.name, 'BIKE CHARGE');
+  play(far, 'punch:2 -:4 right+special:2', '', 1); assert.notEqual(far.fighters[0].move?.name, 'BIKE CHARGE');
 });

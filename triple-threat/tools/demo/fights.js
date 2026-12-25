@@ -53,16 +53,16 @@ export const FIGHTS = {
     * left(m, me) {
       const h = hands(m, me), { foe } = h;
       yield* h.until(() => m.live);
-      yield* h.tap('special');                                                       // Plate Toss
+      yield* h.tap('special');                                                       // Disc Wheel
       yield* h.until(() => me.combo > 0, 120);                                       // gets kicked for it
       yield* h.until(() => me.state === 'free' && foe.airborne && foe.vy < 3 && h.gap() < 130, 200);
-      yield* h.tap('down+special');                                                  // Clean and Press
+      yield* h.tap('down+special');                                                  // Butterfly
       yield* h.wait(600);
     },
     * right(m, me) {
       const h = hands(m, me), { foe } = h;
       yield* h.until(() => m.live);
-      yield* h.wait(12); yield* h.tap('up+in', 5); yield* h.wait(24); yield* h.tap('kick'); // over the plate, feet first
+      yield* h.wait(12); yield* h.tap('up+in', 5); yield* h.wait(24); yield* h.tap('kick'); // over the wheel, feet first
       yield* h.until(() => me.state === 'free', 60); yield* h.tap('in+kick');
       yield* h.until(() => foe.combo > 1, 40); yield* h.free(); yield* h.until(() => foe.state === 'free', 60);
       yield* h.tap('up+in', 5);                                                      // once too often
@@ -81,14 +81,14 @@ export const FIGHTS = {
     },
     * left(m, me) {
       const h = hands(m, me), { foe } = h;
-      yield* h.wait(3); yield* h.tap('power');                                       // The Pump
+      yield* h.wait(3); yield* h.tap('power');                                       // Race Mode
       yield* h.until(() => me.powered); yield* h.free(); yield* h.wait(1);
       yield* h.until(() => me.armor > 0, 50);                                        // shrugs off the thunderbolt…
-      yield* h.tap('in+special');                                                    // …Bar Rush
+      yield* h.tap('in+special');                                                    // …Bike Charge
       yield* h.until(() => foe.state === 'flying', 60); yield* h.free();
       yield* h.keep('in', () => me.meter > 90, 60);                                  // collects the drink on the way
       yield* h.keep('in', () => h.gap() < 74, 60); yield* h.until(() => foe.state === 'free' && foe.safe <= 0, 90);
-      yield* h.string('punch', 'punch'); yield* h.tap('super');                      // One-Rep Max
+      yield* h.string('punch', 'punch'); yield* h.tap('super');                      // Swim Bike Run
       yield* h.wait(600);
     },
     * right(m, me) {
@@ -152,7 +152,7 @@ export const FIGHTS = {
     },
     * right(m, me) {
       const h = hands(m, me), { foe } = h;
-      yield* h.tap('special');                                                       // a plate to begin with
+      yield* h.tap('special');                                                       // a wheel to begin with
       yield* h.until(() => me.state === 'down', 400); yield* h.free(); yield* h.until(() => foe.powered && foe.state === 'free', 90);
       yield* h.tap('in+up', 5);
       yield* h.until(() => me.state === 'down', 200); yield* h.free(); yield* h.keep('out', () => me.state === 'hooked', 200);

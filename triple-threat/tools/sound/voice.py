@@ -12,7 +12,7 @@ from dsp import SR, drive, echo, full, heard, high, limit, low, peak, room, size
 LINES = {
     'title': 'Triple Threat!', 'choose': 'Choose your fighter!', 'max': 'Max!', 'brady': 'Brady!', 'jon': 'John!',
     'round1': 'Round one', 'round2': 'Round two', 'round3': 'Round three', 'round4': 'Round four', 'round5': 'Round five', 'finalRound': 'Final round!', 'fight': 'Fight!',
-    'thePump': 'The pump!', 'godMode': 'God mode!', 'heavyLine': 'Heavy line!', 'oneRepMax': 'One rep max!', 'judgmentDay': 'Judgment day!', 'catchOfTheDay': 'Catch of the day!',
+    'raceMode': 'Race mode!', 'godMode': 'God mode!', 'heavyLine': 'Heavy line!', 'swimBikeRun': 'Swim! Bike! Run!', 'judgmentDay': 'Judgment day!', 'catchOfTheDay': 'Catch of the day!',
     'bowDown': 'Bow down!', 'ko': 'K. O.!', 'doubleKo': 'Double K. O.!', 'timeUp': 'Time up!', 'perfect': 'Perfect!', 'draw': 'Draw!',
     'maxWins': 'Max wins!', 'bradyWins': 'Brady wins!', 'jonWins': 'John wins!',
 }

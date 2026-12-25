@@ -22,7 +22,7 @@ function dress(img, dye) {
   return canvas.transferToImageBitmap();
 }
 
-/** One look of one fighter, for example Max with The Pump on. */
+/** One look of one fighter, for example Max in Race Mode. */
 class Form {
   /** @param {Uint8Array} data  all drawings, end to end   @param {Uint8Array} [dyes]  the same for the second outfit, if it is wanted */
   constructor(shelf, { px, draw, order, extra, outfit }, data, dyes) {
@@ -31,7 +31,7 @@ class Form {
     if (dyes) this.outfit = outfit.map(size => dyes.subarray(at, at += size));
     // the first drawing of everything must be there the moment it starts
     for (const [name, list] of Object.entries(order)) {
-      const all = ['idle', 'walkF', 'walkB', 'guard', 'hitHigh', 'hitGut', 'jab'].includes(name);
+      const all = ['idle', 'walkF', 'guard', 'jab'].includes(name);
       for (const i of all ? list : list.slice(0, 1)) this.kept.add(i);
     }
   }
@@ -52,7 +52,7 @@ class Form {
   }
 
   /** Look a few drawings ahead in an animation. */
-  ahead(anim, index, loop, count = 3) {
+  ahead(anim, index, loop, count = 6) {
     const list = this.order[anim];
     for (let k = 1; k <= count; k++) this.want(list[loop ? (index + k) % list.length : index + k]);
   }

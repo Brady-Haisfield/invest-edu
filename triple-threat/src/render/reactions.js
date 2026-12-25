@@ -3,8 +3,8 @@ import { PICKUPS } from '../game/rules.js';
 import { THEME } from './theme.js';
 
 const SPARKS = {
-  punch: ['#ffe58a', '#ff8a1c'], kick: ['#ffd7a1', '#ff4c1c'], special: ['#fff4bd', '#ffab1a'], plate: ['#eaf4ff', '#7fb2ff'],
-  hook: ['#d9fbff', '#1fb2d6'], wave: ['#fff6cf', '#ffc22e'], bolt: ['#fff6cf', '#ffc22e'], smite: ['#fff6cf', '#ffc22e'], barbell: ['#ffe58a', '#ff5a1c'], fish: ['#e4fbff', '#3fb6e6'],
+  punch: ['#ffe58a', '#ff8a1c'], kick: ['#ffd7a1', '#ff4c1c'], special: ['#fff4bd', '#ffab1a'], wheel: ['#eaf4ff', '#7fb2ff'],
+  hook: ['#d9fbff', '#1fb2d6'], wave: ['#fff6cf', '#ffc22e'], bolt: ['#fff6cf', '#ffc22e'], smite: ['#fff6cf', '#ffc22e'], fish: ['#e4fbff', '#3fb6e6'],
 };
 export const ITEM_COLORS = { shake: '#ff7fb0', energy: '#ffd23a', glove: '#ff5a2a', kicks: '#6be87a', shield: '#62c8ff' };
 const WATER = ['#dff6ff', '#9fdcf5', '#5fb4dc'];
@@ -46,7 +46,7 @@ export const REACTIONS = {
     fx.add('star', x, y, { r: 58, life: 13, color: '#ffffff', edge: '#8fd0ff', n: 3 }); fx.add('ring', x, y, { r: 14, r2: 96, life: 17, w: 6, color: '#d6efff' });
     fx.burst('streak', 18, x, y, { spread: 180, speed: [5, 12], r: [1, 2.2], drag: 0.9, color: '#e8f6ff' }); fx.rattle(4);
   },
-  shatter(fx, { x, y, dir }) { fx.burst('shard', 9, x, y, { angle: 90 + dir * 30, spread: 70, speed: [2, 7], life: [26, 44], r: [2, 5.5], g: 0.34, floor: true, color: '#b3261c' }); fx.burst('shard', 5, x, y, { angle: 90, spread: 80, speed: [2, 6], life: [26, 44], r: [2, 4], g: 0.34, floor: true, color: '#c9d0d8' }); },
+  shatter(fx, { x, y, dir }) { fx.burst('shard', 9, x, y, { angle: 90 + dir * 30, spread: 70, speed: [2, 7], life: [26, 44], r: [2, 5.5], g: 0.34, floor: true, color: '#1b1d22' }); fx.burst('shard', 5, x, y, { angle: 90, spread: 80, speed: [2, 6], life: [26, 44], r: [2, 4], g: 0.34, floor: true, color: '#c9d0d8' }); },
 
   bolt(fx, { x, big }, { dust: color }) {
     fx.bolts.push({ x, big, age: 0, life: big ? 20 : 15, seed: fx.dice.int(0, 9999) });
@@ -79,7 +79,13 @@ export const REACTIONS = {
     for (let i = 0; i < 12; i++) fx.add('puff', x + fx.dice.range(-34, 34), 10, { vy: fx.dice.range(2, 7), drag: 0.92, life: fx.dice.range(22, 40), r: 12, r2: 36, a: 0.7, n: i, color: [214, 240, 250] });
     fx.add('ring', x, 2, { r: 24, r2: 150, life: 32, w: 7, flat: 0.2, color: '#c6efff' }); fx.rattle(5);
   },
-  heave(fx, { who }) { fx.burst('streak', 14, who.x, 190, { angle: who.face > 0 ? 40 : 140, spread: 40, speed: [4, 11], life: [9, 17], r: [1.2, 2.2], color: '#ffd08a' }); fx.rattle(3); },
+  /** Max comes up out of the water. */
+  surge(fx, { who }) {
+    fx.beams.push({ who, age: 0, life: 30, wide: 40, color: ['64, 170, 226', '226, 248, 255'] });
+    for (const color of WATER) fx.burst('drop', 24, who.x, 6, { angle: 90, spread: 24, speed: [5, 15], life: [28, 52], r: [1.3, 3.2], g: 0.44, color });
+    for (let i = 0; i < 10; i++) fx.add('puff', who.x + fx.dice.range(-30, 30), 10, { vy: fx.dice.range(2, 6.5), drag: 0.92, life: fx.dice.range(20, 34), r: 11, r2: 32, a: 0.62, n: i, color: [214, 240, 250] });
+    fx.add('ring', who.x, 2, { r: 20, r2: 118, life: 26, w: 6, flat: 0.2, color: '#c6efff' }); fx.rattle(3);
+  },
   pillar(fx, { who }) {
     fx.beams.push({ who, age: 0, life: 40, wide: 46, color: ['255, 196, 74', '255, 246, 214'] });
     fx.add('ring', who.x, 2, { r: 14, r2: 104, life: 24, w: 7, flat: 0.22, color: '#ffe08a' });
@@ -115,12 +121,12 @@ export const REACTIONS = {
   ko(fx) { fx.light(1); fx.rattle(13); },
 };
 
-/** Small steady effects: embers around The Pump, sparkles in God Mode, spray around Heavy Line. */
+/** Small steady effects: sparks around Race Mode, sparkles in God Mode, spray around Heavy Line. */
 export function smoulder(fx, f) {
   const [x, y] = f.heart, { dice } = fx;
   if (f.id === 'max') {
-    if (dice.chance(0.5)) fx.add('spark', x + dice.range(-38, 38), dice.range(10, 150) + f.y, { vy: dice.range(1, 2.6), vx: dice.range(-0.4, 0.4), life: dice.range(18, 36), r: dice.range(1.6, 3.6), n: dice.int(0, 9), color: '#ff8a2e' });
-    if (dice.chance(0.14)) fx.add('puff', x + dice.range(-22, 22), y + 34, { vy: dice.range(0.8, 1.5), life: 38, r: 7, r2: 21, a: 0.3, n: dice.int(0, 3), color: [255, 214, 196], back: true });
+    if (dice.chance(0.5)) fx.add('spark', x + dice.range(-38, 38), dice.range(10, 150) + f.y, { vy: dice.range(1, 2.6), vx: dice.range(-0.4, 0.4), life: dice.range(18, 36), r: dice.range(1.6, 3.6), n: dice.int(0, 9), color: dice.pick(['#d6f53a', '#fff6b0']) });
+    if (dice.chance(0.14)) fx.add('puff', x + dice.range(-22, 22), y + 34, { vy: dice.range(0.8, 1.5), life: 38, r: 7, r2: 21, a: 0.3, n: dice.int(0, 3), color: [240, 246, 214], back: true });
   } else if (f.id === 'brady') {
     if (dice.chance(0.42)) fx.add('spark', x + dice.range(-52, 52), f.y + dice.range(6, 200), { vy: dice.range(0.3, 1.1), life: dice.range(24, 46), r: dice.range(1.6, 4), n: dice.int(0, 9), color: '#ffe59a' });
   } else if (dice.chance(0.55)) {

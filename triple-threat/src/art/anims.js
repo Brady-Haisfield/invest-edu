@@ -3,10 +3,10 @@
  *
  * K(pose, ticks, options) is a key pose. `tw: n` adds n in-between drawings on
  * the way into it. `hit` marks the ticks where the move connects, `go` marks
- * the tick where something is released (a plate, a cast, a bolt).
+ * the tick where something is released (a wheel, a cast, a bolt).
  */
 import { blend, pose } from './rig.js';
-import { lookupPose, idlePose, hoverPose, walkPose, runPose, TACKLE, RUSH } from './poses.js';
+import { lookupPose, idlePose, hoverPose, walkPose, runPose, ridePose, crawlPose, sprintPose, TACKLE } from './poses.js';
 
 const K = (p, t, o = {}) => ({ p, t, ...o });
 const cycle = (n, t, make, o = {}) => Object.assign(Array.from({ length: n }, (_, i) => K(make(i / n), t, o)), { loop: true });
@@ -16,19 +16,19 @@ const fit = keys => Object.assign(keys, { fit: true });
 const spin = (name, n, t, from, step) => id => loop(Array.from({ length: n }, (_, i) => K(pose({ rot: from + step * i }, lookupPose(id, name)), t)));
 
 const BODY = {
-  idle: id => cycle(8, 6, u => idlePose(id, u)),
-  walkF: id => cycle(8, 3, u => walkPose(id, u)),
-  walkB: id => cycle(8, 4, u => walkPose(id, 1 - u)),
+  idle: id => cycle(12, 4, u => idlePose(id, u)),
+  walkF: id => cycle(12, 2, u => walkPose(id, u)),
+  walkB: id => cycle(16, 2, u => walkPose(id, 1 - u)),
   crouchIn: [K('squat', 3)],
-  crouch: id => cycle(4, 9, u => {
+  crouch: id => cycle(6, 6, u => {
     const c = lookupPose(id, 'crouch'), d = Math.sin(u * Math.PI * 2);
     return pose({ p: [c.p[0], c.p[1] - 0.7 + d * 0.8], na: [c.na[0], c.na[1] - d], fa: [c.fa[0], c.fa[1] - d * 1.2] }, c);
   }),
   jumpIn: [K('squat', 4)],
-  rise: [K('rise', 60)],
+  rise: [K('rise', 6), K(blend(lookupPose('', 'rise'), lookupPose('', 'peak'), 0.45), 60, { tw: 2, tt: 3 })],
   peak: [K('peak', 60)],
-  fall: [K('drop', 60)],
-  flip: spin('tuck', 8, 4, 0, -45),
+  fall: [K(blend(lookupPose('', 'peak'), lookupPose('', 'drop'), 0.6), 3), K('drop', 60, { tw: 1, tt: 3 })],
+  flip: spin('tuck', 16, 2, 0, -22.5),
   land: [K('squat', 4), K('stance', 2, { tw: 1 })],
   dashF: [K('dash', 9, { tw: 1 }), K('stance', 2, { tw: 1 })],
   dashB: [K('hop', 10, { tw: 1 }), K('stance', 2, { tw: 1 })],
@@ -57,7 +57,7 @@ const BODY = {
   crash: [K('crash', 5)],
   lying: [K('lying', 60)],
   getup: [K('rollup', 5, { tw: 1 }), K('kneel', 5, { tw: 2 }), K('stance', 2, { tw: 2 })],
-  tumble: spin('tumble', 8, 3, 0, 45),
+  tumble: spin('tumble', 12, 2, 0, 30),
 
   hooked: loop([K('hooked', 4), K(pose({ na: [-42, -12], fa: [-20, -24], nl: [-42, 6, -58], fl: [-22, 4, -40] }, lookupPose('', 'hooked')), 4)]),
   shock: loop([
@@ -73,14 +73,17 @@ const BODY = {
 const MOVES = {
   max: {
     special1: [K('toss0', 8, { tw: 3 }), K('toss1', 3, { go: true, tw: 1, tt: 1 }), K('toss1', 11), K('stance', 2, { tw: 4 })],
-    special2: [K('rush0', 7, { tw: 2 })],
-    rush: () => cycle(6, 3, u => runPose(RUSH, u), { hit: true }),
-    rushEnd: [K('rush0', 7), K('stance', 2, { tw: 4 })],
-    special3: [K('lift0', 4, { tw: 1 }), K('lift1', 2, { tw: 1 }), K('lift2', 8, { hit: true, tw: 2, tt: 1 }), K('lift2', 12), K('stance', 2, { tw: 4 })],
-    super: [K('strain0', 12, { tw: 3 }), K('strain1', 18, { tw: 2 }), K('strain2', 12, { tw: 2 }), K('slam', 6, { hit: true, go: true, tw: 1 }), K('slam', 26), K('stance', 2, { tw: 4, tt: 3 })],
-    power: [K('flex0', 8, { tw: 2 }), K('flex1', 26, { tw: 1 }), K('stance', 2, { tw: 3 })],
-    win: [K('intro', 14, { tw: 2 }), K('win', 90, { tw: 2 })],
-    intro: [K('intro', 20), K(pose({ p: [0, 89], na: [-14, -24], fa: [30, -24] }, lookupPose('max', 'intro')), 8, { tw: 1 }), K('intro', 16), K('stance', 2, { tw: 4 })],
+    special2: [K('mount', 3, { tw: 2 })],
+    rush: () => cycle(9, 2, ridePose, { hit: true }),
+    rushEnd: [K('dismount', 7), K('stance', 2, { tw: 4 })],
+    special3: [K('fly0', 3, { tw: 1 }), K('fly1', 2, { go: true, tw: 1, tt: 1 }), K('fly2', 8, { hit: true, tw: 2, tt: 1 }), K('fly3', 6, { tw: 2 }), K('squat', 3, { tw: 1 }), K('stance', 2, { tw: 2 })],
+    super: [K('dive0', 12, { tw: 3 }), K('dive1', 6, { go: true, tw: 3, tt: 1 })],
+    crawl: () => cycle(12, 2, crawlPose),
+    sprint: () => cycle(10, 2, sprintPose),
+    finish: [K('kickoff', 3, { tw: 1 }), K('flykick', 10, { hit: true, tw: 2, tt: 1 }), K('squat', 6, { tw: 2 }), K('stance', 2, { tw: 3 })],
+    power: [K('gear0', 8, { tw: 2 }), K('gear1', 26, { tw: 2 }), K('stance', 2, { tw: 3 })],
+    win: [K('intro', 14, { tw: 2 }), K('win', 90, { tw: 4 })],
+    intro: [K('intro', 20), K(pose({ p: [0, 89.5], fa: [16, -16], hd: [0, 0, 14] }, lookupPose('max', 'intro')), 8, { tw: 1 }), K('intro', 16), K('stance', 2, { tw: 4 })],
   },
   brady: {
     special1: [K('bolt0', 10, { tw: 3 }), K('bolt1', 4, { go: true, tw: 1, tt: 1 }), K('bolt1', 14), K('stance', 2, { tw: 4 })],
@@ -98,7 +101,7 @@ const MOVES = {
     reel: loop([K('reel0', 4), K('reel1', 4)]),
     castEnd: [K('hold', 4), K('stance', 2, { tw: 4 })],
     special2: [K(TACKLE, 6, { tw: 2 })],
-    rush: () => cycle(6, 3, u => runPose(TACKLE, u), { hit: true }),
+    rush: () => cycle(9, 2, u => runPose(TACKLE, u), { hit: true }),
     rushEnd: [K(TACKLE, 6), K('stance', 2, { tw: 4 })],
     special3: [K('fly0', 4, { tw: 1 }), K('fly1', 9, { hit: true, go: true, tw: 1, tt: 1 }), K('fly1', 10), K('stance', 2, { tw: 4 })],
     flySlam: [K('fly1', 6), K('fly2', 5, { go: true, tw: 2 }), K('fly2', 12), K('stance', 2, { tw: 3 })],
@@ -112,9 +115,9 @@ const MOVES = {
 
 /** Brady floats instead of standing while God Mode is on. */
 const GOD = {
-  idle: () => cycle(8, 7, u => hoverPose(u)),
-  walkF: () => cycle(4, 6, u => pose({ ln: 12, sway: 0.9, nl: [-26, 16, -56], fl: [-6, 24, -52] }, hoverPose(u))),
-  walkB: () => cycle(4, 6, u => pose({ ln: -10, sway: -0.2, nl: [-2, 14, -44], fl: [18, 20, -40] }, hoverPose(u))),
+  idle: () => cycle(12, 5, u => hoverPose(u)),
+  walkF: () => cycle(8, 4, u => pose({ ln: 12, sway: 0.9, nl: [-26, 16, -56], fl: [-6, 24, -52] }, hoverPose(u))),
+  walkB: () => cycle(8, 4, u => pose({ ln: -10, sway: -0.2, nl: [-2, 14, -44], fl: [18, 20, -40] }, hoverPose(u))),
 };
 
 const smooth = k => k * k * (3 - 2 * k);
@@ -150,7 +153,7 @@ const resolve = (id, p) => lookupPose(id, p);
 function startPose(id, name) {
   const from = {
     low: 'crouch', sweep: 'crouch', guardLow: 'crouch', guardLowHit: 'crouch', getup: 'lying', bowOut: 'bow', flySlam: 'fly1',
-    airpunch: 'peak', airkick: 'peak', yank: 'reel1', rushEnd: 'stance', launch: 'knockback', toss: 'grab',
+    airpunch: 'peak', airkick: 'peak', yank: 'reel1', rushEnd: 'stance', finish: 'kickoff', launch: 'knockback', toss: 'grab',
   }[name] || 'stance';
   return lookupPose(id, from);
 }
