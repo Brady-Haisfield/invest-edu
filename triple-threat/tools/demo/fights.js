@@ -76,7 +76,7 @@ export const FIGHTS = {
     ids: ['max', 'brady'], stage: 'gym',
     start(m) {
       const [max, brady] = m.fighters;
-      Object.assign(max, { x: 380, hp: 470, meter: 100, wins: 1 }); Object.assign(brady, { x: 700, hp: 500, meter: 30, wins: 1 });
+      Object.assign(max, { x: 380, hp: 470, meter: 100, wins: 1 }); Object.assign(brady, { x: 700, hp: 440, meter: 30, wins: 1 });
       m.left = 27 * 60; drop(m, 'energy', 745, 4);
     },
     * left(m, me) {
