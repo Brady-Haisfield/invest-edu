@@ -4,9 +4,20 @@
  * Poses are authored facing right with the ground at y = 0 and y pointing up.
  * "near" limbs are on the viewer's side, "far" limbs on the other side.
  */
-import { Shape, curve, mat, poly } from './ink.js';
 
 const RAD = Math.PI / 180;
+
+/** Small 2D matrix helpers, laid out like canvas transforms: [a, b, c, d, e, f]. */
+export const mat = {
+  mul: (m, n) => [
+    m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
+    m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]],
+  move: (x, y) => [1, 0, 0, 1, x, y],
+  rot: deg => [Math.cos(deg * RAD), Math.sin(deg * RAD), -Math.sin(deg * RAD), Math.cos(deg * RAD), 0, 0],
+  apply: (m, [x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]],
+  chain: (...ms) => ms.reduce(mat.mul),
+};
 
 export const BONES = { thigh: 44, shin: 42, ankle: 9, torso: 49, upper: 30, fore: 28, shoulder: 22, hip: 6.5 };
 
@@ -144,116 +155,3 @@ export function solve(ps, build = {}) {
     far: { S: SF, E: EF, W: WF, H: HF, K: KF, A: AF, footAng: ps.fl[2] || 0 },
   };
 }
-
-/* ------------------------------------------------------------------- limbs */
-
-const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-
-function profile(stops, t) {
-  if (t <= stops[0][0]) return stops[0][1];
-  for (let i = 1; i < stops.length; i++) {
-    const [t1, w1] = stops[i], [t0, w0] = stops[i - 1];
-    if (t <= t1) {
-      const k = (t - t0) / (t1 - t0);
-      const e = k * k * (3 - 2 * k);
-      return w0 + (w1 - w0) * e;
-    }
-  }
-  return stops[stops.length - 1][1];
-}
-
-/**
- * A bendable tapered limb along A-B-C. The middle joint always sits at t = 0.5,
- * so clothing and accessories can be placed by position along the limb.
- * @param {Array} outer  half-widths on the elbow/knee side as [t, width]
- * @param {Array} inner  half-widths on the other side
- */
-export function limb(A, B, C, outer, inner, defaultSide = 1) {
-  const soft = 0.085;
-  const raw = t => t < 0.5 ? mix(A, B, t * 2) : mix(B, C, t * 2 - 1);
-  const center = t => {
-    if (Math.abs(t - 0.5) >= soft) return raw(t);
-    const k = (t - 0.5 + soft) / (2 * soft);
-    const [p, q] = [raw(0.5 - soft), raw(0.5 + soft)];
-    return mix(mix(p, B, k), mix(B, q, k), k);
-  };
-  const normal = t => {
-    const e = 0.02;
-    const [p, q] = [center(Math.max(0, t - e)), center(Math.min(1, t + e))];
-    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-    return [-(q[1] - p[1]) / d, (q[0] - p[0]) / d];
-  };
-  const mid = mix(A, C, 0.5);
-  const n = normal(0.5);
-  const poke = (B[0] - mid[0]) * n[0] + (B[1] - mid[1]) * n[1];
-  const side = Math.abs(poke) > 1.5 ? Math.sign(poke) : defaultSide;
-
-  // the inside of a bent elbow or knee folds into a crease; nothing may cross it
-  const unit = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / d, (q[1] - p[1]) / d, d]; };
-  const [ua, uc] = [unit(B, A), unit(B, C)];
-  const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * uc[0] + ua[1] * uc[1]))) / 2;
-  const sum = Math.hypot(ua[0] + uc[0], ua[1] + uc[1]);
-  const fold = sum > 0.08 ? [(ua[0] + uc[0]) / sum, (ua[1] + uc[1]) / sum] : [-n[0] * side, -n[1] * side];
-  /** Offset square to the straight bone, ignoring the bend. w > 0 is the outer side. */
-  const square = (t, w) => {
-    const [u, sign] = t < 0.5 ? [ua, 1] : [uc, -1], c = raw(t);
-    return [c[0] + u[1] * side * w * sign, c[1] - u[0] * side * w * sign];
-  };
-  const inside = (t, w) => {
-    const along = Math.abs(t - 0.5) * 2 * (t < 0.5 ? ua : uc)[2], h = Math.max(half, 0.3);
-    if (along < w / Math.tan(h) + 0.01) return [B[0] + fold[0] * w / Math.sin(h), B[1] + fold[1] * w / Math.sin(h)];
-    return square(t, -w);
-  };
-
-  /** Point at t, offset `k` times the half-width toward the outer (+) or inner (-) side. */
-  const at = (t, k = 0, grow = 0) => {
-    if (k < 0 && sum > 0.08) return inside(t, -k * (profile(inner, t) + grow));
-    const c = center(t), m = normal(t);
-    const w = (k >= 0 ? profile(outer, t) : profile(inner, t)) + grow;
-    return [c[0] + m[0] * side * w * k, c[1] + m[1] * side * w * k];
-  };
-  /** Like `at`, but straight across the limb: for cuffs and hems next to a bent joint. */
-  const across = (t, k = 0, grow = 0) => square(t, k * ((k >= 0 ? profile(outer, t) : profile(inner, t)) + grow));
-  /** Outline of the stretch t0..t1; `grow` may be a number or a function of t. */
-  const shape = (t0, t1, grow = 0, { round0 = true, round1 = true } = {}) => {
-    const g = typeof grow === 'function' ? grow : () => grow;
-    const n = Math.max(5, Math.round((t1 - t0) * 20));
-    const up = [], down = [];
-    for (let i = 0; i <= n; i++) {
-      const t = t0 + (t1 - t0) * (i / n), p = at(t, 1, g(t)), q = at(t, -1, g(t)), last = down[down.length - 1];
-      up.push(p);
-      if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 0.05) down.push(q);
-    }
-    const cap = (from, to, dir) => {
-      const c = mix(from, to, 0.5), r = Math.hypot(to[0] - from[0], to[1] - from[1]) / 2;
-      const a0 = Math.atan2(from[1] - c[1], from[0] - c[0]);
-      return [1, 2, 3, 4].map(i => {
-        const a = a0 + dir * Math.PI * i / 5;
-        return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r];
-      });
-    };
-    if (!round1) { up[up.length - 1] = across(t1, 1, g(t1)); down.push(across(t1, -1, g(t1))); }
-    const spin = side > 0 ? -1 : 1, back = [...down].reverse();
-    const tip = round1 ? cap(up[n], back[0], spin) : [], root = round0 ? cap(down[0], up[0], spin) : [];
-    if (round0 && round1) return curve([...up, ...tip, ...back, ...root]);
-    if (round1) return closed([...up, ...tip, ...back]);
-    if (round0) return closed([...back, ...root, ...up]);
-    return closed(up, back);
-  };
-  const angle = t => { const m = normal(t); return Math.atan2(-m[0], m[1]) / RAD; };
-  return { at, across, shape, center, angle, side };
-}
-
-/** Closed outline made of smooth runs joined by straight cuts. */
-function closed(...runs) {
-  const cmds = [];
-  for (const run of runs) cmds.push(...curve(run, false).cmds.map((c, i) => (i || !cmds.length ? c : ['L', c[1], c[2]])));
-  return new Shape([...cmds, ['Z']]);
-}
-
-/** Rounded box used for bands, soles and buckles. */
-export function band(l, t, half, grow) {
-  return poly([l.across(t - half, 1, grow), l.across(t + half, 1, grow), l.across(t + half, -1, grow), l.across(t - half, -1, grow)]);
-}
-
-export const localTo = (origin, deg, flipY = 1) => mat.chain(mat.move(...origin), mat.rot(deg), mat.scale(1, flipY));

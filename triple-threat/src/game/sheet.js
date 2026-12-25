@@ -1,7 +1,6 @@
 /** Animation sheets: every drawing's timing, plus where its limbs and body are for the rules. */
 import { buildAnims } from '../art/anims.js';
-import { anchorsOf } from '../art/body.js';
-import { loadLook } from '../art/looks/index.js';
+import { anchorsOf, BUILDS } from '../art/anchors.js';
 
 const cache = new Map();
 
@@ -18,10 +17,10 @@ function bodyOf(t) {
 export function sheet(id, power = false) {
   const key = power ? `${id}+` : id;
   if (!cache.has(key)) {
-    const anims = buildAnims(id, power ? 'power' : 'base'), look = loadLook(id, power);
+    const form = power ? 'power' : 'base', anims = buildAnims(id, form), build = BUILDS[id][form];
     for (const a of Object.values(anims)) {
       let at = 0;
-      for (const f of a.frames) { f.at = at; at += f.t; f.tips = anchorsOf(look, f.ps); f.body = bodyOf(f.tips); }
+      for (const f of a.frames) { f.at = at; at += f.t; f.tips = anchorsOf(build, f.ps); f.body = bodyOf(f.tips); }
       a.len = at;
     }
     cache.set(key, anims);
