@@ -3,6 +3,7 @@
 export const BUTTONS = ['left', 'right', 'up', 'down', 'punch', 'kick', 'special', 'power', 'super'];
 const ACTIONS = ['punch', 'kick', 'special', 'power', 'super'];
 const REMEMBER = 8;    // ticks a press stays valid
+const LATE = 4;        // ticks a direction may arrive after the button it belongs to
 const DOUBLE_TAP = 13; // ticks between two taps for a dash
 
 export const noInput = () => Object.fromEntries(BUTTONS.map(b => [b, false]));
@@ -13,6 +14,7 @@ export class Controls {
   clear() {
     this.now = noInput();
     this.fresh = Object.fromEntries(ACTIONS.map(a => [a, 0]));
+    this.aim = Object.fromEntries(ACTIONS.map(a => [a, { dir: 0, up: false, down: false }])); // direction held with each press
     this.tap = { dir: 0, age: 99 };
     this.dash = { dir: 0, age: 99 };
     this.trail = [];
@@ -31,8 +33,12 @@ export class Controls {
     this.now = now;
 
     for (const a of ACTIONS) {
-      if (now[a] && !was[a]) this.fresh[a] = REMEMBER;
-      else if (this.fresh[a] > 0 && !frozen) this.fresh[a]--;
+      const held = { dir: this.dir, up: now.up, down: now.down };
+      if (now[a] && !was[a]) { this.fresh[a] = REMEMBER; this.aim[a] = held; continue; }
+      if (!this.fresh[a]) continue;
+      const { dir, up, down } = this.aim[a];
+      if (!dir && !up && !down && this.fresh[a] > REMEMBER - LATE) this.aim[a] = held;
+      if (!frozen) this.fresh[a]--;
     }
 
     this.tap.age++; this.dash.age++;

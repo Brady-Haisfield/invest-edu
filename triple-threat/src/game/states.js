@@ -10,6 +10,8 @@ import { HITS, MOVES, SUPERS } from './moves.js';
 import { GRAVITY, METER } from './rules.js';
 import { SHOTS } from './shots.js';
 
+const BREAK = 9; // ticks after being grabbed in which punch and kick together still break free
+
 /** Start a move. */
 export function begin(f, m, move) {
   Object.assign(f, { move, touched: null, hits: move.hits || 1, gap: 0, low: !!move.crouch });
@@ -49,9 +51,9 @@ function act(f, m, cancel = false) {
   if (special && !(special[1].shot && m.shotOf(f))) { c.take(special[0]); return start(special[1]); }
   if (cancel) return false;
   if (c.both('punch', 'kick')) { c.take('punch'); c.take('kick'); return start(MOVES.grab); }
-  const ahead = c.dir === f.face, low = c.now.down;
-  if (c.take('kick')) return start(low ? MOVES.sweep : ahead ? MOVES.lunge : MOVES.kick);
-  if (c.take('punch')) return start(low ? MOVES.low : ahead ? MOVES.heavy : MOVES.jab);
+  const pick = (button, low, ahead, plain) => MOVES[c.aim[button].down ? low : c.aim[button].dir === f.face ? ahead : plain];
+  if (c.take('kick')) return start(pick('kick', 'sweep', 'lunge', 'kick'));
+  if (c.take('punch')) return start(pick('punch', 'low', 'heavy', 'jab'));
   return false;
 }
 
@@ -144,7 +146,7 @@ export const STATES = {
       }
       if (move.normal && f.touched && !f.frame.hit) {
         if (act(f, m, true)) return;
-        if (move.chain && c.take('punch')) { begin(f, m, MOVES[c.now.down ? 'low' : move.crouch ? 'jab' : move.chain]); return; }
+        if (move.chain && c.take('punch')) { begin(f, m, MOVES[c.aim.punch.down ? 'low' : move.crouch ? 'jab' : move.chain]); return; }
       }
       if (f.finished) f.relax();
     },
@@ -292,7 +294,10 @@ export const STATES = {
   /** In someone's hands. */
   held: {
     untouchable: true,
-    tick(f) { if (!f.holder) { f.vy = 2; f.y = Math.max(f.y, 0.1); f.enter('flying', 'launch'); } },
+    tick(f, m) {
+      if (f.holder?.state === 'toss' && f.t < BREAK && f.controls.both('punch', 'kick')) { m.breakFree(f.holder, f); return; }
+      if (!f.holder) { f.vy = 2; f.y = Math.max(f.y, 0.1); f.enter('flying', 'launch'); }
+    },
   },
 
   /** Knocked off their feet. */

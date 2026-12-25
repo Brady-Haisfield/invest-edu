@@ -60,7 +60,7 @@ export const SHOTS = {
   hook: {
     cast(f, m, big = false) {
       const [x, y] = f.point('tip'), far = big || f.powered;
-      m.launch({ type: 'hook', by: f, x, y, from: x, vx: f.face * (big ? 17 : far ? 15 : 12), left: far ? 900 : 262, phase: 'out', big, heavy: f.powered });
+      m.launch({ type: 'hook', by: f, x, y, back: f.x + f.face * 20, vx: f.face * (big ? 17 : far ? 15 : 12), left: far ? 900 : 262, phase: 'out', big, heavy: f.powered });
       m.emit('castLine', { who: f, big });
     },
     tick(s, m) {
@@ -69,7 +69,10 @@ export const SHOTS = {
       const [tx, ty] = f.point(f.frame.tips.tip ? 'tip' : 'nh');
       if (s.phase === 'out') {
         s.x += s.vx; s.y += (112 - s.y) * 0.14; s.left -= Math.abs(s.vx);
-        if (m.touches(foe, [s.x - 12, s.y - 26, s.x + 12, s.y + 14])) {
+        // the whole stretch covered this tick counts, and at first everything between Jon and the end of his rod
+        const caught = m.touches(foe, [Math.min(s.back, s.x) - 12, s.t < 2 ? 50 : s.y - 26, Math.max(s.back, s.x) + 12, s.y + 14]);
+        s.back = s.x;
+        if (caught) {
           const hit = s.heavy && !s.big ? { ...HITS.hook, unblockable: true } : HITS.hook;
           const got = m.strike(f, foe, hit, [s.x, s.y], s);
           if (got === 'hit' && foe.alive) { s.phase = 'stuck'; s.t = 0; f.hold(foe); f.play(s.big ? 'yank' : 'reel'); m.emit('hooked', { who: f, to: foe }); }

@@ -47,7 +47,8 @@ export class Sound {
     if (!this.clips.has(name)) {
       this.clips.set(name, (async () => {
         const data = await bytes(`sound/${name}.mp3`), copy = data.slice().buffer;
-        const buffer = trimmed(this.ctx, await this.ctx.decodeAudioData(copy));
+        const loop = name.startsWith('music-') && this.index?.music[name.slice(6)], raw = await this.ctx.decodeAudioData(copy);
+        const buffer = loop ? seamless(raw, loop) : trimmed(this.ctx, raw);
         this.clips.set(name, buffer);
         return buffer;
       })().catch(() => { this.clips.set(name, null); return null; }));
@@ -109,6 +110,16 @@ export class Sound {
       if (voice) this.say(name); else this.play(name, { volume, rate, pan: x == null ? 0 : (x - cam) / 420 });
     }
   }
+}
+
+/** Blend the last moments of a loop into what comes just before its start, so that the jump back cannot click. */
+function seamless(buffer, [start, end]) {
+  const rate = buffer.sampleRate, from = Math.round(start * rate), to = Math.round(end * rate), n = Math.min(Math.round(0.03 * rate), from);
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const d = buffer.getChannelData(c);
+    for (let i = 0; i < n && to - n + i < d.length; i++) { const k = i / n; d[to - n + i] = d[to - n + i] * (1 - k) + d[from - n + i] * k; }
+  }
+  return buffer;
 }
 
 /** MP3 files start with a sliver of silence that would make every sound late. */

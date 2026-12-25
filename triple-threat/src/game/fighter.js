@@ -164,8 +164,8 @@ export class Fighter {
 
   /** The special move for the direction being held. */
   specialFor(foe) {
-    const { now, dir } = this.controls, { moves } = this.stats;
-    if (now.up || now.down) return MOVES[moves.updown];
+    const { up, down, dir } = this.controls.aim.special, { moves } = this.stats;
+    if (up || down) return MOVES[moves.updown];
     return MOVES[dir === (this.x < foe.x ? 1 : -1) ? moves.forward : moves.neutral];
   }
 }

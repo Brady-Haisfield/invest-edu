@@ -12,9 +12,9 @@ import { STATES } from './states.js';
  * combo   chance to follow up a hit             wits   chance to pick the right answer
  */
 export const LEVELS = {
-  easy: { name: 'EASY', delay: 24, rest: [16, 44], attack: 0.5, guard: 0.22, combo: 0.3, wits: 0.2, hurry: 0.35 },
-  normal: { name: 'NORMAL', delay: 15, rest: [6, 24], attack: 0.68, guard: 0.52, combo: 0.68, wits: 0.55, hurry: 0.7 },
-  hard: { name: 'HARD', delay: 9, rest: [1, 9], attack: 0.82, guard: 0.82, combo: 0.94, wits: 0.88, hurry: 1 },
+  easy: { name: 'EASY', delay: 21, rest: [10, 34], attack: 0.56, guard: 0.34, combo: 0.4, wits: 0.3, hurry: 0.45 },
+  normal: { name: 'NORMAL', delay: 12, rest: [2, 13], attack: 0.77, guard: 0.68, combo: 0.82, wits: 0.7, hurry: 0.85 },
+  hard: { name: 'HARD', delay: 7, rest: [0, 5], attack: 0.89, guard: 0.9, combo: 0.97, wits: 0.93, hurry: 1 },
 };
 
 /** Ideas are lists of [buttons, ticks]. "in" and "out" mean toward and away from the opponent. */
@@ -58,8 +58,17 @@ const TASTE = {
     antiAir: 'updown',
   },
 };
+/** How far a move carries. Past that, get closer first. */
+const REACH = { max: { forward: 290 }, brady: { forward: 240 }, jon: { neutral: 330, forward: 270 } };
+/** What to do with a power-up while it lasts. */
+const POWERED = { max: 'forward', brady: 'forward', jon: 'neutral' };
 /** Best way to end a string of punches, by fighter. */
 const FINISH = { max: ['updown', 'forward', 'forward'], brady: ['forward', 'neutral', 'updown'], jon: ['forward', 'neutral', 'forward'] };
+
+/** States in which the opponent is out of reach of everything. */
+const FLOORED = new Set(['flying', 'down', 'squashed', 'getup']);
+/** The enormous things supers throw: hard to believe, so harder to block. */
+const GIANT = new Set(['barbell', 'smite', 'fish']);
 
 export class Brain {
   /** @param {'easy'|'normal'|'hard'} level */
@@ -78,12 +87,19 @@ export class Brain {
     const foe = m.foe(f), { skill, dice } = this;
     this.#watch(m, foe);
     const { hurt, untouchable } = STATES[f.state];
+    if (f.state === 'held' && f.t === 4 && dice.chance(skill.wits * 0.4)) return this.#press('punch kick', f, foe);
     if (!m.live || hurt || untouchable) { this.plan = []; this.rest = Math.min(this.rest, 8); return noInput(); }
 
     const seen = this.memory[0], dist = Math.abs(foe.x - f.x);
     if (['free', 'block', 'land'].includes(f.state)) {
       const guard = this.#defend(m, f, foe, seen, dist);
       if (guard) { this.plan = []; return this.#press(guard, f, foe); }
+      if (f.state === 'block') { this.guarded = true; return this.#press('out', f, foe); }
+    }
+    // whoever just hit a raised guard is open for a moment
+    if (this.guarded && f.state === 'free') {
+      this.guarded = false;
+      if (dist < 128 && foe.move && dice.chance(skill.wits)) { this.plan = [...DO[dice.pick(['jab', 'jab', 'low', 'grab'])]]; return this.#run(f, foe); }
     }
     // follow up what just connected
     if (f.state === 'attack' && f.move?.normal && f.touched && this.chained !== f.move + f.t && !this.plan.length) {
@@ -126,7 +142,7 @@ export class Brain {
     const { skill, dice } = this;
     const shot = m.shots.find(s => s.by === foe && !s.dead && s.t > skill.delay * 0.6 && (s.type === 'bolt' || s.type === 'smite' || s.type === 'fish' || (s.type === 'barbell' && s.phase === 'air') || (Math.abs(s.x - f.x) < 120 && s.phase !== 'in' && s.phase !== 'stuck' && s.phase !== 'down')));
     if (shot) {
-      const how = this.#answer(shot, () => dice.chance(skill.guard) ? (shot.type === 'bolt' && dice.chance(0.5) ? 'dodge' : (shot.type === 'plate' || shot.type === 'wave') && dice.chance(0.3) ? 'hop' : 'block') : 'miss');
+      const how = this.#answer(shot, () => dice.chance(skill.guard * (GIANT.has(shot.type) || shot.big ? 0.55 : 1)) ? (shot.type === 'bolt' && dice.chance(0.5) ? 'dodge' : (shot.type === 'plate' || shot.type === 'wave') && dice.chance(0.3) ? 'hop' : 'block') : 'miss');
       if (how === 'dodge') return shot.t % 5 < 3 ? 'out' : '';
       if (how === 'hop' && Math.abs(shot.x - f.x) < 105 && f.state === 'free') return 'in up';
       if (how === 'block') return 'out';
@@ -136,8 +152,9 @@ export class Brain {
       if (how === 'swat' && dist < 135 && f.state === 'free') return this.memory.length % 2 ? 'down special' : 'down';
       if (how === 'block') return 'out';
     }
-    if (seen.move && !seen.move.grab && dist < (seen.move.special || seen.move.super ? 320 : 190)) {
-      const how = this.#answer(seen.serial, () => dice.chance(skill.guard) ? (dice.chance(skill.wits) || !seen.move.level ? 'right' : 'wrong') : 'miss');
+    // what flies through the air was judged above; only the order to kneel comes from the fighter
+    if (seen.move && !seen.move.grab && !seen.move.shot && (!seen.move.super || seen.move.state === 'judge') && dist < (seen.move.special || seen.move.super ? 320 : 190)) {
+      const how = this.#answer(seen.serial, () => dice.chance(skill.guard * (seen.move.super ? 0.55 : 1)) ? (dice.chance(skill.wits) || !seen.move.level ? 'right' : 'wrong') : 'miss');
       if (how !== 'miss') return (seen.move.level === 'low') === (how === 'right') ? 'out down' : 'out';
     }
     return null;
@@ -157,15 +174,21 @@ export class Brain {
     const item = m.pickup;
     if (helpless && dist < 330) return dist > 110 ? (dist > 190 ? [...DO.dashIn] : [['in', 8]]) : [...DO[dice.pick(['jab', 'heavy', 'jab', 'lunge'])]];
     if (item && item.y < 90 && Math.abs(item.x - f.x) < Math.abs(item.x - foe.x) + 30 && dice.chance(0.4 + skill.wits / 2)) return [[item.x > f.x === foe.x > f.x ? 'in' : 'out', Math.min(34, Math.ceil(Math.abs(item.x - f.x) / 3))]];
+    if (FLOORED.has(foe.state)) { // nothing can hit them now: use the time
+      if (f.meter >= METER.power && f.meter < 88 && !f.powered && dice.chance(0.35 + skill.wits * 0.4)) return [...DO.power];
+      return dist > 185 ? [['in', dice.int(8, 18)]] : dist < 92 ? [['out', dice.int(6, 14)]] : [['', dice.int(4, 10)]];
+    }
     if (f.meter >= METER.super && dist < 420 && !foe.airborne && dice.chance(0.25 + skill.wits * 0.35)) return [...DO.super];
     if (f.meter >= METER.power && f.meter < 88 && !f.powered && dist > 120 && dice.chance(0.3 + skill.wits * 0.2)) return [...DO.power];
     const wall = f.x < STAGE.edge + 60 || f.x > STAGE.w - STAGE.edge - 60;
     if (!dice.chance(skill.attack)) return dist < 130 && !wall ? [['out', dice.int(8, 22)]] : dice.chance(0.5) ? [['in', dice.int(6, 20)]] : [['', dice.int(4, 14)]];
+    if (f.powered && dist > 120 && dice.chance(0.45)) return [...DO[POWERED[f.id]]];
     const list = dist > 290 ? taste.far : dist > 128 ? taste.mid : taste.near;
     const sum = list.reduce((t, [, w]) => t + w, 0);
     let roll = dice.next() * sum;
     const [pick] = list.find(([, w]) => (roll -= w) < 0) || list[0];
     if (pick === 'walk') return [['in', dice.int(10, 26)]];
+    if (!f.powered && dist > (REACH[f.id][pick] ?? 999)) return [['in', dice.int(8, 18)]];
     // hop attacks only make sense when the arc lands on someone
     if (pick === 'hopIn' && (dist < 110 || dist > 260)) return [['in', 10]];
     return [...DO[pick]];

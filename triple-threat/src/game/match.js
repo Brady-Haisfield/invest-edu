@@ -6,7 +6,7 @@ import { SHOTS } from './shots.js';
 import { STATES } from './states.js';
 
 const GAP = 50;          // how close two standing fighters can get
-const THROW_RANGE = 74;
+const THROW_RANGE = 90;  // generous, so that backing away does not always escape
 const overlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 export class Match {
@@ -107,18 +107,22 @@ export class Match {
   #grab(f, foe) {
     if (f.hits <= 0 || !STATES[foe.state].throwable || foe.airborne || foe.safe > 0 || Math.abs(foe.x - f.x) > THROW_RANGE) return;
     f.hits = 0;
-    if (foe.controls.both('punch', 'kick')) { // broke free
-      for (const [a, dir] of [[f, -f.face], [foe, f.face]]) { a.move = null; a.vx = dir * 7; a.enter('hurt', 'hitHigh', 16); }
-      this.stop = 8;
-      this.emit('clash', { x: (f.x + foe.x) / 2, y: 120 });
-      return;
-    }
+    if (foe.move?.grab || foe.controls.both('punch', 'kick')) { this.breakFree(f, foe); return; }
     f.hold(foe);
     f.move = null;
     foe.face = -f.face;
     f.enter('toss', 'toss');
     foe.enter('held', 'hitHigh');
     this.emit('grab', { who: f });
+  }
+
+  /** Two people had the same idea: both let go and stumble back. */
+  breakFree(f, foe) {
+    f.letGo();
+    foe.y = 0;
+    for (const [a, dir] of [[f, -f.face], [foe, f.face]]) { a.move = null; a.vx = dir * 7; a.enter('hurt', 'hitHigh', 16); }
+    this.stop = 8;
+    this.emit('clash', { x: (f.x + foe.x) / 2, y: 120 });
   }
 
   #snag(f, foe) {
