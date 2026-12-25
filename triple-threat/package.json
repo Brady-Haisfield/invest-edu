@@ -1,0 +1,16 @@
+{
+  "name": "triple-threat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 2D arcade fighting game for the browser. Three original fighters: Max, Brady and Jon.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/",
+    "demo": "node tools/record-demo.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2"
+  }
+}
