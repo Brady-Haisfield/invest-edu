@@ -52,7 +52,7 @@ const BODY = {
   hitHigh: fit([K('hitHigh', 5), K('stance', 1, { tw: 2, ease: 1 })]),
   hitGut: fit([K('hitGut', 5), K('stance', 1, { tw: 2, ease: 1 })]),
   hitLow: fit([K('hitLow', 5), K('crouch', 1, { tw: 2, ease: 1 })]),
-  stagger: fit([K('hitHigh', 1), K('reel1', 6, { tw: 1 }), K('stance', 1, { tw: 3, ease: 1 })]),
+  stagger: fit([K('hitHigh', 1), K('knockback', 6, { tw: 1 }), K('stance', 1, { tw: 3, ease: 1 })]),
   launch: [K('launch', 7), K('sail', 60, { tw: 2, tt: 4 })],
   crash: [K('crash', 5)],
   lying: [K('lying', 60)],
@@ -150,7 +150,7 @@ const resolve = (id, p) => lookupPose(id, p);
 function startPose(id, name) {
   const from = {
     low: 'crouch', sweep: 'crouch', guardLow: 'crouch', guardLowHit: 'crouch', getup: 'lying', bowOut: 'bow', flySlam: 'fly1',
-    airpunch: 'peak', airkick: 'peak', yank: 'reel1', rushEnd: 'stance', launch: 'reel1', toss: 'grab',
+    airpunch: 'peak', airkick: 'peak', yank: 'reel1', rushEnd: 'stance', launch: 'knockback', toss: 'grab',
   }[name] || 'stance';
   return lookupPose(id, from);
 }

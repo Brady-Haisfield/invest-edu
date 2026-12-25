@@ -93,7 +93,7 @@ export const POSES = {
   hitHigh: pose({ p: [-10, 83], ln: -14, cv: -14, hd: [-4, 1, -24], na: [-22, -26], nh: 'open', fa: [22, -28], fh: 'open', face: 'hurt', sway: -0.8 }),
   hitGut: pose({ p: [-15, 79], ln: 30, cv: 26, hd: [2, -2, 8], na: [20, -40], fa: [26, -34], nh: 'open', fh: 'open', nl: [-32, 0, -20], fl: [24, 0, 8], face: 'hurt', front: ['fa', 'na'], sway: 0.6 }),
   hitLow: pose({ p: [-12, 45], ln: -6, cv: -6, hd: [-3, 0, -18], na: [-16, -22], fa: [20, -24], nh: 'open', fh: 'open', face: 'hurt' }, CROUCH),
-  reel1: pose({ p: [-18, 81], ln: -28, cv: -14, hd: [-4, 0, -20], na: [-34, 4], nh: 'open', fa: [18, 14], fh: 'open', nl: [-38, 0, -10], fl: [20, 10, 24], face: 'hurt', sway: -1 }),
+  knockback: pose({ p: [-18, 81], ln: -28, cv: -14, hd: [-4, 0, -20], na: [-34, 4], nh: 'open', fa: [18, 14], fh: 'open', nl: [-38, 0, -10], fl: [20, 10, 24], face: 'hurt', sway: -1 }),
 
   launch: pose({ p: [0, 88], ln: -12, cv: -18, hd: [-3, 0, -18], rot: 38, na: [18, 18], nh: 'open', fa: [36, 22], fh: 'open', ne: -1, nl: [10, 18, -40], fl: [30, 28, -26], face: 'hurt', sway: -1 }),
   sail: pose({ p: [0, 72], ln: -8, cv: -14, hd: [-2, 0, -14], rot: 74, na: [22, 26], nh: 'open', fa: [38, 26], fh: 'open', ne: -1, nl: [4, 4, -44], fl: [22, 14, -30], face: 'hurt', sway: -1 }),
@@ -126,7 +126,7 @@ export const POSES = {
   'max.slam': pose({ p: [14, 66], hy: 20, cy: 26, ln: 42, cv: 14, na: [44, -40], fa: [52, -36], nh: 'grip', fh: 'grip', nl: [-38, 0, -48], fl: [38, 0, 0], front: ['fa', 'na'], face: 'shout', sway: 0.9 }),
   'max.flex0': pose({ ...SQUARE, p: [0, 76], tl: 0.9, ln: 3, na: [-16, -38], fa: [20, -38], nl: [-26, 0, 0], fl: [26, 0, 0], ne: 1, fe: -1, front: ['fa', 'na'], face: 'grit' }),
   'max.flex1': pose({ ...SQUARE, p: [0, 88], ln: -2, na: [-38, 20], fa: [42, 20], nh: 'fist', fh: 'fist', nha: 60, fha: 120, ne: -1, fe: 1, nl: [-26, 0, 0], fl: [26, 0, 0], front: ['fa', 'na'], face: 'shout' }),
-  'max.win': pose({ ...SQUARE, p: [0, 92], ln: 0, cv: 0, na: [-15, -29], nh: 'thumb', nha: 6, fa: [25, -29], fh: 'thumb', fha: 174, ne: 1, fe: -1, nl: [-15, 0, 0], fl: [15, 0, 0], front: ['fa', 'na'], face: 'smug' }),
+  'max.win': pose({ ...SQUARE, p: [0, 92], ln: -2, cv: -2, na: [-37, 22], fa: [41, 22], nh: 'fist', fh: 'fist', nha: 58, fha: 122, ne: -1, fe: 1, nl: [-19, 0, 0], fl: [19, 0, 0], front: ['fa', 'na'], face: 'smug' }),
   'max.intro': pose({ ...SQUARE, p: [0, 91], ln: 2, na: [-4, -27], nh: 'fist', nha: 0, fa: [21, -27], fh: 'open', fha: 178, fe: -1, nl: [-17, 0, 0], fl: [17, 0, 0], front: ['na', 'fa'], face: 'grit' }),
 
   /* ----------------------------------------------------------- Brady moves */
@@ -134,12 +134,12 @@ export const POSES = {
   'brady.decree1': pose({ p: [4, 85], ln: 4, cv: -6, hd: [0, 0, -8], cy: 10, na: [64, -10], nh: 'open', nha: -22, fa: [-20, -34], fh: 'open', fha: 200, nl: [-30, 0, -20], fl: [28, 0, 0], face: 'grit', sway: 0.4 }),
   'brady.bolt0': pose({ p: [-4, 88], ln: -6, cv: -6, hd: [0, 0, -10], cy: 78, na: [-29, 50], nh: 'point', nha: 92, ne: -1, fa: [36, -24], fh: 'open', fha: 10, face: 'closed' }),
   'brady.bolt1': pose({ p: [8, 82], hy: 10, cy: -8, ln: 10, na: [74, 2], nh: 'point', nha: -4, fa: [-18, -24], nl: [-34, 0, -34], fl: [32, 0, 0], face: 'grit', sway: 0.5 }),
-  'brady.ascend0': pose({ p: [-4, 58], ln: 16, cv: 12, na: [26, -22], fa: [10, -20], nh: 'open', fh: 'open', nha: 50, fha: 120, fe: -1, nl: [-22, 0, -26], fl: [20, 0, -10], front: ['fa', 'na'], face: 'closed' }),
+  'brady.ascend0': pose({ p: [-4, 58], ln: 16, cv: 12, na: [27, -12], fa: [9, -10], nh: 'open', fh: 'open', nha: 62, fha: 118, nl: [-22, 0, -26], fl: [20, 0, -10], front: ['fa', 'na'], face: 'closed' }),
   'brady.ascend1': pose({ p: [0, 94], hy: 60, cy: 74, ln: -4, cv: -6, hd: [0, 0, -12], na: [-34, 44], nh: 'open', nha: 104, fa: [38, 44], fh: 'open', fha: 76, ne: -1, nl: [-6, 12, -62], fl: [8, 18, -56], face: 'closed', sway: 1 }),
   'brady.float': pose({ p: [0, 94], hy: 80, cy: 86, ln: -4, cv: -6, hd: [0, 0, -12], na: [-50, 4], nh: 'open', nha: 168, fa: [54, 6], fh: 'open', fha: 14, ne: -1, nl: [-6, 10, -58], fl: [9, 16, -52], face: 'closed', sway: 0.6 }),
   'brady.smite': pose({ p: [2, 92], hy: 30, cy: 14, ln: 10, na: [54, -26], nh: 'open', nha: -40, fa: [-22, 6], fh: 'open', fha: 150, fe: -1, nl: [-14, 12, -58], fl: [12, 18, -50], face: 'shout', sway: 0.8 }),
   'brady.win': pose({ ...SQUARE, p: [0, 93], ln: -3, cv: -4, hd: [0, 0, -8], na: [-25, 34], nh: 'claw', nha: 56, fa: [30, 35], fh: 'claw', fha: 124, ne: -1, fe: 1, nl: [-13, 0, 0], fl: [13, 0, 0], front: ['fa', 'na'], face: 'closed' }),
-  'brady.intro': pose({ ...SQUARE, p: [0, 93], ln: -2, na: [-50, -42], nh: 'open', nha: 222, fa: [56, -42], fh: 'open', fha: -42, fe: -1, nl: [-12, 0, 0], fl: [12, 0, 0], face: 'closed' }),
+  'brady.intro': pose({ ...SQUARE, p: [0, 93], ln: -2, na: [-69, -36], nh: 'open', nha: 208, fa: [73, -36], fh: 'open', fha: -28, fe: -1, nl: [-12, 0, 0], fl: [12, 0, 0], face: 'closed' }),
 
   /* ------------------------------------------------------------- Jon moves */
   'jon.cast0': pose({ p: [-12, 80], ln: -14, cy: 84, na: [-36, 20], ne: -1, fa: [36, 4], prop: { type: 'rod', ang: 146, len: 100, bow: -8, under: 'na' }, fl: [28, 7, 14], face: 'grit' }),
