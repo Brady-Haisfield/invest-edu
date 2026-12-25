@@ -7,21 +7,28 @@ import { bytes, json } from './files.js';
 
 const LANES = 6; // pictures being opened at the same time
 
-/** Second set of colours for a fighter facing their own double. */
-function recolour(img) {
-  const canvas = new OffscreenCanvas(img.width, img.height), ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0);
-  ctx.globalCompositeOperation = 'source-atop';
-  ctx.globalAlpha = 0.34; ctx.fillStyle = '#1d3fae'; ctx.fillRect(0, 0, img.width, img.height);
-  ctx.globalAlpha = 0.16; ctx.fillStyle = '#8fd0ff'; ctx.fillRect(0, 0, img.width, img.height);
-  img.close();
+/**
+ * Second outfit, for a fighter facing their own double. The dye picture has
+ * colour only where there is cloth, so face, hair and skin stay as they are.
+ */
+function dress(img, dye) {
+  const { width, height } = img, canvas = new OffscreenCanvas(width, height), ctx = canvas.getContext('2d');
+  const paint = (picture, how, strength) => { ctx.globalCompositeOperation = how; ctx.globalAlpha = strength; ctx.drawImage(picture, 0, 0, width, height); };
+  for (let k = 0; k < 4; k++) paint(img, 'source-over', 1); // makes the half see-through edge solid, or the dye would spill over it
+  paint(dye, 'color', 1);
+  paint(dye, 'source-over', 0.2);
+  paint(img, 'destination-in', 1); // and gives the edge back
+  img.close(); dye.close();
   return canvas.transferToImageBitmap();
 }
 
 /** One look of one fighter, for example Max with The Pump on. */
 class Form {
-  constructor(shelf, { px, draw, order, extra }, data, alt) {
-    Object.assign(this, { shelf, px, draw, order, extra, data, alt, open: new Map(), pending: new Set(), kept: new Set() });
+  /** @param {Uint8Array} data  all drawings, end to end   @param {Uint8Array} [dyes]  the same for the second outfit, if it is wanted */
+  constructor(shelf, { px, draw, order, extra, outfit }, data, dyes) {
+    Object.assign(this, { shelf, px, draw, order, extra, data, dyes, open: new Map(), pending: new Set(), kept: new Set() });
+    let at = 0;
+    if (dyes) this.outfit = outfit.map(size => dyes.subarray(at, at += size));
     // the first drawing of everything must be there the moment it starts
     for (const [name, list] of Object.entries(order)) {
       const all = ['idle', 'walkF', 'walkB', 'guard', 'hitHigh', 'hitGut', 'jab'].includes(name);
@@ -64,12 +71,12 @@ export class Drawings {
     this.forms = new Map();
   }
 
-  /** @param {string} name  "max", or "max+" for the powered-up look */
+  /** @param {string} name  "max", or "max+" for the powered-up look   @param {boolean} [alt]  in the second outfit */
   async form(name, alt = false) {
     const key = alt ? `${name}/alt` : name;
     if (!this.forms.has(key)) {
       const file = name.replace('+', '-power');
-      this.forms.set(key, Promise.all([json('fighters/index.json'), bytes(`fighters/${file}.pack`)]).then(([index, data]) => new Form(this, index[name], data, alt)));
+      this.forms.set(key, Promise.all([json('fighters/index.json'), bytes(`fighters/${file}.pack`), alt ? bytes(`fighters/${file}-outfit.pack`) : null]).then(([index, data, dyes]) => new Form(this, index[name], data, dyes)));
     }
     return this.forms.get(key);
   }
@@ -107,10 +114,10 @@ export class Drawings {
 
   async #open(form, i) {
     const [at, size, ox, oy, w, h] = form.draw[i], { px } = form;
-    const file = new Blob([form.data.subarray(at, at + size)], { type: 'image/webp' });
+    const webp = part => new Blob([part], { type: 'image/webp' });
     const smaller = this.shrink < 1 ? { resizeWidth: Math.ceil(w * this.shrink), resizeHeight: Math.ceil(h * this.shrink), resizeQuality: 'high' } : undefined;
-    let img = await createImageBitmap(file, smaller);
-    if (form.alt) img = recolour(img);
+    let img = await createImageBitmap(webp(form.data.subarray(at, at + size)), smaller);
+    if (form.outfit) img = dress(img, await createImageBitmap(webp(form.outfit[i])));
     const p = { img, x: -ox / px, y: -oy / px, w: w / px, h: h / px, form, i };
     form.open.set(i, p);
     if (form.kept.has(i)) return;

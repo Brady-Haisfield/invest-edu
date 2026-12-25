@@ -56,6 +56,6 @@ export class Versus {
     }
     if (t > 16 && t < 26) { ctx.save(); ctx.globalAlpha = (1 - (t - 16) / 10) * (app.options.flashes ? 0.7 : 0.2); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 360); ctx.restore(); }
     const text = this.failed ? 'COULD NOT LOAD THE FIGHT. PLEASE TRY AGAIN.' : this.ready || t < LEAST ? STAGES[setup.stage].name : `LOADING${'.'.repeat(1 + Math.floor(t / 20) % 3)}`;
-    lettering(ctx, text, 320, 346, { size: 14, fill: '#fff6e0', edge: INK, width: 4, align: 'center', space: 1.2 });
+    lettering(ctx, text, 278, 346, { size: 14, fill: '#fff6e0', edge: INK, width: 4, space: 1.2 }); // just right of the divider
   }
 }

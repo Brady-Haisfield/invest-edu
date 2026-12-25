@@ -5,7 +5,7 @@
  * points up. Time is counted in ticks, 60 per second.
  */
 export const VIEW = { w: 640, h: 360 };
-export const STAGE = { w: 1120, edge: 34, spread: 540, start: 118 };
+export const STAGE = { w: 1120, edge: 90, spread: 540, start: 118 }; // `edge` leaves room to be knocked down without falling off the screen
 
 export const GRAVITY = 0.62;
 export const ROUND_SECONDS = 60;
@@ -33,7 +33,7 @@ export const ROSTER = {
   brady: {
     name: 'BRADY', title: 'THE GOD', hp: 1015, walk: 3.1, back: 2.6, dash: 8, jump: 13.2, leap: 3.8,
     moves: { neutral: 'thunderbolt', forward: 'bowDown', updown: 'ascend' },
-    power: { name: 'GOD MODE', blurb: 'Halo, robe and golden glow. Heals slowly, and everyone on screen must bow.' },
+    power: { name: 'GOD MODE', blurb: 'Halo, robe and golden glow. Heals slowly, and everyone must bow.' },
     super: { name: 'JUDGMENT DAY', blurb: 'The sky goes dark, the opponent bows, and Brady smites them.' },
     quote: 'YOU MAY RISE... NOW.',
   },
@@ -41,7 +41,7 @@ export const ROSTER = {
     name: 'JON', title: 'THE ANGLER', hp: 1020, walk: 3.2, back: 2.6, dash: 8.2, jump: 12.9, leap: 3.9,
     moves: { neutral: 'castHook', forward: 'tackle', updown: 'flyCast' },
     power: { name: 'HEAVY LINE', blurb: 'The line reaches the whole screen and cannot be blocked.' },
-    super: { name: 'CATCH OF THE DAY', blurb: 'Hooks the opponent, then a giant fish leaps out and lands on them.' },
+    super: { name: 'CATCH OF THE DAY', blurb: 'Hooks the opponent, then drops a giant fish on them.' },
     quote: "SHOULD'VE SEEN THE ONE THAT GOT AWAY.",
   },
 };

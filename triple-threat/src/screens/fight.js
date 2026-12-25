@@ -139,7 +139,7 @@ export class Fight {
       ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(372, -10); ctx.lineTo(262, 370); ctx.lineTo(-10, 370); ctx.closePath();
       const fill = ctx.createLinearGradient(0, 0, 330, 360); fill.addColorStop(0, light); fill.addColorStop(0.4, main); fill.addColorStop(1, dark);
       ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#fff3d6'; ctx.stroke(); ctx.clip();
-      bust(ctx, app.art.busts[winner.powered || winner.id === 'brady' ? `${winner.id}+` : winner.id], 142, 124 + Math.sin(t * 0.03) * 1.4, 2.7);
+      bust(ctx, app.art.busts[winner.powered || winner.id === 'brady' ? `${winner.id}+` : winner.id], 142, 130 + Math.sin(t * 0.03) * 1.4, 2.7);
       ctx.restore();
     }
     const x = side ? 28 : 394, room = 220;

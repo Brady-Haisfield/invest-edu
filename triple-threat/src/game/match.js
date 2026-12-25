@@ -269,7 +269,7 @@ export class Match {
     const p = this.pickup;
     if (!p) {
       if (this.live && --this.nextDrop <= 0) {
-        const x = Math.max(80, Math.min(STAGE.w - 80, this.middle + this.dice.range(-190, 190)));
+        const x = this.#inside(this.middle + this.dice.range(-190, 190));
         this.pickup = { kind: this.dice.pick(Object.keys(PICKUPS)), x, y: 330, t: 0 };
         this.nextDrop = this.dice.int(...PICKUP_GAP);
         this.emit('drop', { x, kind: this.pickup.kind });

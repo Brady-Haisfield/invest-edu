@@ -48,12 +48,15 @@ export class Hud {
     else if (e.type === 'fight') this.say('FIGHT!', { size: 104, life: 46, enter: 'slam' });
     else if (e.type === 'ko') { this.words = []; this.say(e.both ? 'DOUBLE K.O.' : 'K.O.', { size: e.both ? 92 : 148, life: 128, enter: 'slam', fill: ['#fff2c0', '#ff8a1e', '#d81414'] }); }
     else if (e.type === 'timeup') this.say('TIME UP', { life: 90, enter: 'slam' });
+    else if (e.type === 'super') this.words = []; // time stands still now: a word would stay on top of the cut-in
     else if (e.type === 'winner') {
       this.words = [];
       this.say(winner ? `${winner.stats.name} WINS` : 'DRAW', { life: 165, enter: 'slide', y: 116, size: 66, fill: winner ? ['#ffffff', THEME[winner.id].light, THEME[winner.id].main] : undefined });
       if (e.perfect) this.say('PERFECT!', { life: 165, enter: 'slam', y: 172, size: 38 });
-    } else if (e.type === 'transform') this.say(`${e.who.stats.power.name}!`, { life: 58, enter: 'slam', y: 104, size: 48, fill: ['#ffffff', ...THEME[e.who.id].aura.slice().reverse()] });
-    else if (e.type === 'hit' && e.combo > 1) {
+    } else if (e.type === 'transform') {
+      const y = this.words.some(w => w.y === 104) ? 158 : 104; // both may power up at once: the second goes below the first
+      this.say(`${e.who.stats.power.name}!`, { life: 58, enter: 'slam', y, size: 48, fill: ['#ffffff', ...THEME[e.who.id].aura.slice().reverse()] });
+    } else if (e.type === 'hit' && e.combo > 1) {
       const s = this.sides[1 - e.to.side];
       s.combo = { hits: e.combo, damage: Math.round(e.total), left: 74, t: 0 };
     }

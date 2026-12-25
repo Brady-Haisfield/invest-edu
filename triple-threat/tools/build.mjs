@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), assets = path.join(root, 'assets'), dist = path.join(root, 'dist');
-const READERS_ONLY = /\.(txt|md)$/; // licences travel with the source, not inside the page
+const READERS_ONLY = /\.(txt|md)$/; // not needed to play; the font licences are added at the end of the page
 
 async function* walk(folder) {
   for (const item of (await readdir(folder, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -23,19 +23,20 @@ async function* walk(folder) {
 /** A closing tag inside a script or style would end it early. */
 const safe = (text, tag) => text.replace(new RegExp(`</(${tag})`, 'gi'), '<\\/$1');
 
-const bundle = async format => (await build({ entryPoints: [path.join(root, 'src/main.js')], bundle: true, minify: format === 'iife', format, target: ['chrome100', 'firefox100', 'safari15.4'], supported: { 'top-level-await': true }, write: false, legalComments: 'none' })).outputFiles[0].text;
+const bundle = async () => (await build({ entryPoints: [path.join(root, 'src/main.js')], bundle: true, format: 'esm', target: ['chrome100', 'firefox100', 'safari15.4'], supported: { 'top-level-await': true }, write: false, legalComments: 'none' })).outputFiles[0].text;
 
 const page = await readFile(path.join(root, 'index.html'), 'utf8'), css = await readFile(path.join(root, 'style.css'), 'utf8');
-await rm(dist, { recursive: true, force: true });
+for (const old of ['triple-threat.html', 'site']) await rm(path.join(dist, old), { recursive: true, force: true }); // a filmed demo may stay
 await mkdir(dist, { recursive: true });
 
 // one file: assets go in as text, before the program that reads them
 const parts = [];
 for await (const file of walk(assets)) parts.push(`<script type="text/plain" data-file="${path.relative(assets, file).split(path.sep).join('/')}">${(await readFile(file)).toString('base64')}</script>`);
-const code = await bundle('esm');
 const swap = (html, from, to) => { if (!html.includes(from)) throw new Error(`index.html no longer contains ${from}`); return html.replace(from, () => to); };
 let one = swap(page, '<link rel="stylesheet" href="style.css">', `<style>\n${safe(css, 'style')}</style>`);
-one = swap(one, '<script type="module" src="src/main.js"></script>', `${parts.join('\n')}\n<script type="module">\n${safe(code, 'script')}</script>`);
+one = swap(one, '<script type="module" src="src/main.js"></script>', `${parts.join('\n')}\n<script type="module">\n${safe(await bundle(), 'script')}</script>`);
+const fonts = path.join(assets, 'fonts'), licences = await Promise.all((await readdir(fonts)).filter(name => name.endsWith('-license.txt')).map(name => readFile(path.join(fonts, name), 'utf8')));
+one = `${one.trimEnd()}\n<!--\nTHE FONTS IN THIS FILE\n\n${licences.join('\n\n').replaceAll('-->', '-- >')}\n-->\n`;
 await writeFile(path.join(dist, 'triple-threat.html'), one);
 
 // a website: the files as they are

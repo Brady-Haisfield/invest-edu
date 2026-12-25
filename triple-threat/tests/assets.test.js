@@ -30,3 +30,14 @@ test('pictures: fighters, stages, things, portraits, fonts', () => {
   for (const id of ['dock', 'gym', 'temple']) for (const layer of ['far', 'floor', 'set']) assert.ok(existsSync(asset(`stages/${id}-${layer}.webp`)), `${id} ${layer}`);
   for (const font of ['anton', 'barlow-condensed-600', 'barlow-condensed-800']) assert.ok(existsSync(asset(`fonts/${font}.woff2`)), font);
 });
+
+test('every drawing is inside its pack and has a second outfit', () => {
+  const index = json('fighters/index.json');
+  for (const id of FIGHTERS) for (const form of [id, `${id}+`]) {
+    const { draw, order, outfit } = index[form], file = form.replace('+', '-power'), last = draw.at(-1);
+    assert.equal(last[0] + last[1], statSync(asset(`fighters/${file}.pack`)).size, form);
+    assert.equal(outfit.length, draw.length, form);
+    assert.equal(outfit.reduce((sum, size) => sum + size, 0), statSync(asset(`fighters/${file}-outfit.pack`)).size, `${form} outfit`);
+    for (const [anim, list] of Object.entries(order)) for (const i of list) assert.ok(draw[i], `${form} ${anim} ${i}`);
+  }
+});

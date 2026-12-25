@@ -73,8 +73,6 @@ export class Title {
     });
     this.#logo(ctx, k);
     if (this.menu) {
-      const shade = ctx.createLinearGradient(0, 0, 300, 0); shade.addColorStop(0, `rgba(10, 4, 12, ${0.55 * k})`); shade.addColorStop(1, 'rgba(10, 4, 12, 0)');
-      ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = shade; ctx.fillRect(0, 0, 300, 360); ctx.restore();
       this.list.draw(ctx, Math.min(1, k * 1.4));
       hint(ctx, this.list.item.note ?? '', 28, 341, 'left');
     } else if (t > SLAM + 30 && t % 70 < 46) lettering(ctx, app.fingers ? 'TAP TO START' : 'PRESS ANY KEY', 320, 326, { size: 17, fill: '#fff6e0', edge: INK, width: 5, align: 'center', space: 2.5 });
