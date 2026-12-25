@@ -5,7 +5,7 @@
  * Body space: 1 unit is 1/360 of the screen height, feet on y = 0, y points UP,
  * the fighter faces +x.
  */
-import { Shape, blob, brush, ellipse, line, mat, poly, stroke } from './ink.js';
+import { Shape, blob, brush, ellipse, line, mat, poly, rgba, stroke } from './ink.js';
 import { band, limb, localTo, solve } from './rig.js';
 import { headSprite } from './heads/index.js';
 
@@ -42,11 +42,14 @@ export class Easel {
     if (this.whole) ctx.transform(...this.whole);
     ctx.lineJoin = ctx.lineCap = 'round';
     ctx.strokeStyle = OUTLINE;
+    const rims = new Map();
     for (const { shape, o } of this.ops) {
       if (!shape || o.bare) continue;
-      ctx.lineWidth = (o.width || 0) + OUTER * 2;
-      ctx.stroke(shape.path);
+      const w = (o.width || 0) + OUTER * 2;
+      if (!rims.has(w)) rims.set(w, []);
+      rims.get(w).push(shape.cmds);
     }
+    for (const [w, cmds] of rims) { ctx.lineWidth = w; ctx.stroke(new Shape([].concat(...cmds)).path); }
     for (const op of this.ops) op.img ? this.#sprite(ctx, op) : this.#part(ctx, op);
     ctx.restore();
   }
@@ -100,7 +103,7 @@ export class Easel {
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
-    if (detail) detail(new Detail(ctx, m));
+    if (detail) { const d = new Detail(ctx, m); detail(d); d.flush(); }
     const [x0, y0, x1, y1] = shape.box;
     const frame = poly([[x0 - 40, y0 - 40], [x1 + 40, y0 - 40], [x1 + 40, y1 + 40], [x0 - 40, y1 + 40]]);
     const rim = (dx, dy, color, alpha) => {
@@ -115,34 +118,63 @@ export class Easel {
   }
 }
 
-/** Painting inside a part: folds, ribs, stripes. */
+/**
+ * Painting inside a part: folds, ribs, stripes. Runs of similar strokes are
+ * gathered and painted in one go, which is several times faster.
+ */
 export class Detail {
-  constructor(ctx, m = {}) { this.ctx = ctx; this.deep = m.shade || DARK; this.glow = m.light || GLOW; this.ink = m.ink || DARK; }
-  fill(shape, color, alpha = 1) { const { ctx } = this; ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill(shape.path); ctx.globalAlpha = 1; }
-  line(pts, color, width, alpha = 1) {
+  constructor(ctx, m = {}) {
+    this.ctx = ctx;
+    this.deep = m.shade || DARK; this.glow = m.light || GLOW; this.ink = m.ink || DARK;
+    this.kind = null; // what is being gathered
+  }
+
+  #paint(shape, color, alpha, width) {
     const { ctx } = this;
-    ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width;
-    ctx.stroke((pts instanceof Shape ? pts : stroke(pts)).path);
+    ctx.globalAlpha = alpha;
+    if (width) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(shape.path); } else { ctx.fillStyle = color; ctx.fill(shape.path); }
     ctx.globalAlpha = 1;
   }
+
+  /** Add a stroke to the current run, starting a new one when the style changes. */
+  #gather(kind, style, ...cmds) {
+    if (this.kind !== kind) { this.flush(); this.kind = kind; this.style = style; this.runs = style.map(() => []); }
+    cmds.forEach((c, i) => this.runs[i].push(c));
+  }
+
+  flush() {
+    if (!this.kind) return;
+    this.runs.forEach((run, i) => this.#paint(new Shape([].concat(...run)), ...this.style[i]));
+    this.kind = null;
+  }
+
+  fill(shape, color, alpha = 1) { this.flush(); this.#paint(shape, color, alpha); }
+
+  line(pts, color, width, alpha = 1) {
+    const s = pts instanceof Shape ? pts : stroke(pts);
+    this.#gather(`l${color}${width}/${alpha}`, [[color, alpha, width]], s.cmds);
+  }
+
   /** A crease in cloth: dark in the valley, light on the lip below it. */
   fold(pts, w = 1.7, a = 0.34) {
-    this.fill(brush(pts, w * 1.25, { per: 4 }), this.deep, Math.min(1, a * 2.2));
-    this.fill(brush(pts, w * 0.5, { per: 4 }), this.ink, a);
-    this.fill(brush(pts.map(([x, y]) => [x - 0.2 * w, y - 0.95 * w]), w * 0.7, { per: 4 }), this.glow, Math.min(1, a * 1.5));
+    const k = Math.round(a * 14) / 14, o = { per: 3 };
+    this.#gather(`f${k}`, [[this.deep, Math.min(1, k * 2.2)], [this.ink, k], [this.glow, Math.min(1, k * 1.5)]],
+      brush(pts, w * 1.25, o).cmds, brush(pts, w * 0.5, o).cmds, brush(pts.map(([x, y]) => [x - 0.2 * w, y - 0.95 * w]), w * 0.7, o).cmds);
   }
+
   /** One knitted rib. */
   rib(pts, a = 0.24, w = 0.5) {
     const s = stroke(pts);
-    this.line(s, this.ink, w, a);
-    this.line(s.xf(mat.move(w * 0.95, 0)), this.glow, w * 0.8, a * 1.1);
+    this.#gather(`r${a}/${w}`, [[this.ink, a, w], [this.glow, a * 1.1, w * 0.8]], s.cmds, s.xf(mat.move(w * 0.95, 0)).cmds);
   }
+
   soft(x, y, rx, ry, color, alpha) {
+    this.flush();
     const { ctx } = this;
     ctx.save();
     ctx.translate(x, y); ctx.scale(rx, ry);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), c = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)).join();
-    g.addColorStop(0, `rgba(${c},${alpha})`); g.addColorStop(1, `rgba(${c},0)`);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, rgba(color, alpha)); g.addColorStop(1, rgba(color, 0));
     ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   }

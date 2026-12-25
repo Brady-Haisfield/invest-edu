@@ -1,0 +1,75 @@
+/**
+ * Numbers that shape the whole game.
+ *
+ * World units: the screen shows 640 x 360 of them, the ground is y = 0 and y
+ * points up. Time is counted in ticks, 60 per second.
+ */
+export const VIEW = { w: 640, h: 360 };
+export const STAGE = { w: 1120, edge: 34, spread: 540, start: 118 };
+
+export const GRAVITY = 0.62;
+export const ROUND_SECONDS = 60;
+export const WINS_NEEDED = 2;
+export const MAX_ROUNDS = 5;
+
+export const METER = { max: 100, power: 50, super: 100, deal: 0.1, take: 0.08 };
+export const POWER_TICKS = 480;
+export const PUMP = { damage: 1.3, armor: 150, take: 0.6 };  // shrugs off one hit every `armor` ticks
+export const GOD = { heal: 0.3 };
+export const BOW_REST = 210; // ticks before the same fighter can be made to bow again
+
+/** Every extra hit of a combo hurts a little less. */
+export const SCALING = [1, 1, 0.88, 0.78, 0.68, 0.58, 0.5, 0.42, 0.36];
+export const MAX_JUGGLE = 3;
+
+export const ROSTER = {
+  max: {
+    name: 'MAX', title: 'THE LIFTER', hp: 1060, walk: 2.9, back: 2.3, dash: 7.6, jump: 12.5, leap: 3.6,
+    moves: { neutral: 'plateToss', forward: 'barRush', updown: 'cleanPress' },
+    power: { name: 'THE PUMP', blurb: 'Swells up, hits harder and shrugs off a hit every few seconds.' },
+    super: { name: 'ONE-REP MAX', blurb: 'Lifts a ridiculous barbell and drops it on the opponent.' },
+    quote: 'THAT WAS MY WARM-UP SET.',
+  },
+  brady: {
+    name: 'BRADY', title: 'THE GOD', hp: 970, walk: 3.1, back: 2.6, dash: 8, jump: 13.2, leap: 3.8,
+    moves: { neutral: 'thunderbolt', forward: 'bowDown', updown: 'ascend' },
+    power: { name: 'GOD MODE', blurb: 'Halo, robe and golden glow. Heals slowly, and everyone on screen must bow.' },
+    super: { name: 'JUDGMENT DAY', blurb: 'The sky goes dark, the opponent bows, and Brady smites them.' },
+    quote: 'YOU MAY RISE... NOW.',
+  },
+  jon: {
+    name: 'JON', title: 'THE ANGLER', hp: 1000, walk: 3.2, back: 2.6, dash: 8.2, jump: 12.9, leap: 3.9,
+    moves: { neutral: 'castHook', forward: 'tackle', updown: 'flyCast' },
+    power: { name: 'HEAVY LINE', blurb: 'The line reaches the whole screen and cannot be blocked.' },
+    super: { name: 'CATCH OF THE DAY', blurb: 'Hooks the opponent, then a giant fish leaps out and lands on them.' },
+    quote: "SHOULD'VE SEEN THE ONE THAT GOT AWAY.",
+  },
+};
+export const FIGHTERS = Object.keys(ROSTER);
+
+/** Shared items that drop in mid-round. `ticks` = how long the effect lasts. */
+export const PICKUPS = {
+  shake: { name: 'PROTEIN SHAKE', effect: '+12% HEALTH', heal: 0.12 },
+  energy: { name: 'ENERGY DRINK', effect: '+35 POWER', meter: 35 },
+  glove: { name: 'POWER GLOVE', effect: 'DAMAGE UP', ticks: 360, damage: 1.3 },
+  kicks: { name: 'WINGED KICKS', effect: 'SPEED UP', ticks: 360, speed: 1.28 },
+  shield: { name: 'SHIELD', effect: 'BLOCKS ONE HIT' },
+};
+export const PICKUP_GAP = [640, 1000]; // ticks between drops
+export const PICKUP_LIFE = 620;
+
+/** Small repeatable random generator, so a match replays the same from the same seed. */
+export class Dice {
+  constructor(seed = 1) { this.s = seed >>> 0; }
+  next() {
+    this.s = (this.s + 0x6d2b79f5) >>> 0;
+    let t = this.s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  range(a, b) { return a + (b - a) * this.next(); }
+  int(a, b) { return Math.floor(this.range(a, b + 1)); }
+  chance(p) { return this.next() < p; }
+  pick(list) { return list[Math.floor(this.next() * list.length)]; }
+}
