@@ -1,13 +1,13 @@
 /** Sparks, dust, water, lightning: short-lived things that only exist to be looked at. World units, y up. */
 import { Dice } from '../game/rules.js';
 import { glow, puff, star } from './textures.js';
-import { lettering } from './lettering.js';
+import { lettering, widthOf } from './lettering.js';
 
 const TAU = Math.PI * 2;
 
 export class Effects {
   constructor(seed = 11) {
-    Object.assign(this, { dice: new Dice(seed), bits: [], bolts: [], beams: [], flash: 0, flashColor: '#ffffff', shake: 0, sky: 0, skyGoal: 0 });
+    Object.assign(this, { dice: new Dice(seed), bits: [], bolts: [], beams: [], flash: 0, flashColor: '#ffffff', shake: 0, sky: 0, skyGoal: 0, gentle: false, still: false }); // gentle: soft flashes, still: no shaking
   }
 
   /** Add one particle. Sizes run from `r` to `r2` over its life, brightness fades from `a`. */
@@ -36,12 +36,15 @@ export class Effects {
     this.sky += (this.skyGoal - this.sky) * 0.12;
   }
 
-  /** @param {'back'|'front'} depth  behind or in front of the fighters */
-  draw(ctx, depth) {
+  /**
+   * @param {'back'|'front'} depth  behind or in front of the fighters
+   * @param {number} cam  middle of the screen, so that words can be kept inside it
+   */
+  draw(ctx, depth, cam) {
     ctx.save();
     for (const add of [false, true]) {
       ctx.globalCompositeOperation = add ? 'lighter' : 'source-over';
-      for (const b of this.bits) if ((b.back ? 'back' : 'front') === depth && BRIGHT.has(b.kind) === add) paint[b.kind](ctx, b, b.age / b.life);
+      for (const b of this.bits) if ((b.back ? 'back' : 'front') === depth && BRIGHT.has(b.kind) === add) paint[b.kind](ctx, b, b.age / b.life, cam);
     }
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
     if (depth === 'back') for (const s of this.beams) beam(ctx, s);
@@ -80,7 +83,10 @@ const paint = {
     ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(b.x, -b.y); ctx.rotate(b.turn); ctx.fillStyle = b.color;
     ctx.beginPath(); ctx.moveTo(-b.r, -b.r * 0.6); ctx.lineTo(b.r * 0.9, -b.r * 0.4); ctx.lineTo(b.r * 0.4, b.r * 0.8); ctx.lineTo(-b.r * 0.7, b.r * 0.5); ctx.fill(); ctx.restore();
   },
-  text(ctx, b, k) { lettering(ctx, b.text, b.x, -b.y, { size: b.r, fill: b.color, edge: '#170b10', width: 3, align: 'center', lean: 0.16, alpha: Math.min(1, (1 - k) * 3), grow: 1 + Math.max(0, 1 - b.age / 5) * 0.7 }); },
+  text(ctx, b, k, cam) {
+    const room = 314 - widthOf(ctx, b.text, b.r) / 2;
+    lettering(ctx, b.text, Math.max(cam - room, Math.min(cam + room, b.x)), -Math.min(b.y, 238), { size: b.r, fill: b.color, edge: '#170b10', width: 3, align: 'center', lean: 0.16, alpha: Math.min(1, (1 - k) * 3), grow: 1 + Math.max(0, 1 - b.age / 5) * 0.7 });
+  },
 };
 
 /** Jagged line from a to b, the same for the same seed. */

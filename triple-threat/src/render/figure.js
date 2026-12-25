@@ -31,7 +31,9 @@ export class Figure {
     Object.assign(this, { f: fighter, forms, last: null, trail: [], flash: 0, t: 0 });
   }
 
-  get form() { return this.f.powered ? this.forms.power : this.forms.base; }
+  /** Judgment Day shows Brady as the god he is, powered up or not. */
+  get godly() { return this.f.powered || this.f.state === 'judge'; }
+  get form() { return this.godly ? this.forms.power : this.forms.base; }
 
   /** The picture for this moment. While one is still being opened, the previous one stays up. */
   picture() {
@@ -48,6 +50,7 @@ export class Figure {
     this.t++;
     this.form?.ahead(f.anim, f.index, f.timeline.loop);
     if (this.flash > 0) this.flash--;
+    if (this.shown !== this.form) { if (this.shown) this.flash = 7; this.shown = this.form; }
     if (!moving) return;
     if (QUICK.has(f.anim) && this.t % 3 === 0) { const p = this.picture(); if (p) this.trail.push({ p, x: f.x, y: f.y, face: f.face, left: 13 }); }
     for (const s of this.trail) s.left--;
@@ -91,8 +94,8 @@ export class Figure {
     this.#trail(ctx);
     ctx.save();
     ctx.translate(f.x + shake, -f.y);
-    if (f.powered) this.#aura(ctx, p);
-    if (f.id === 'brady' && f.powered) this.#halo(ctx);
+    if (this.godly) this.#aura(ctx, p);
+    if (f.id === 'brady' && this.godly) this.#halo(ctx);
     ctx.save();
     ctx.scale(f.face, 1);
     ctx.imageSmoothingQuality = 'high';
@@ -117,7 +120,7 @@ export class Figure {
   /** Light hugging the body. Flickers during the last two seconds of a power-up. */
   #aura(ctx, p) {
     const { f, t } = this, [deep, bright] = THEME[f.id].aura;
-    const ending = f.power < 120 && f.power % 16 < 7 ? 0.35 : 1, beat = 1 + Math.sin(t * 0.16) * 0.12, [hx, hy] = f.frame.tips.ch;
+    const ending = f.powered && f.power < 120 && f.power % 16 < 7 ? 0.35 : 1, beat = 1 + Math.sin(t * 0.16) * 0.12, [hx, hy] = f.frame.tips.ch;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.scale(f.face, 1);

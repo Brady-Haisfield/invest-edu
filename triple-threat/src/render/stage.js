@@ -40,7 +40,7 @@ export class Stage {
     return new Stage(id, { far, floor, set });
   }
 
-  constructor(id, pictures) { this.id = id; this.plan = STAGES[id]; this.pictures = pictures; this.t = 0; }
+  constructor(id, pictures) { this.id = id; this.plan = STAGES[id]; this.pictures = pictures; this.t = 0; this.light = 1; }
 
   update() { this.t++; }
 
@@ -135,10 +135,11 @@ function gymAir(ctx, stage, cam, when) {
     for (let i = 0; i < 3; i++) {
       const [x, y] = stage.place(cam, 250 + 310 * i, 280, -205);
       const cone = ctx.createLinearGradient(0, y, 0, y + 250);
+      ctx.globalAlpha = stage.light;
       cone.addColorStop(0, 'rgba(255, 214, 150, .17)'); cone.addColorStop(1, 'rgba(255, 214, 150, 0)');
       ctx.fillStyle = cone;
       ctx.beginPath(); ctx.moveTo(x - 15, y); ctx.lineTo(x + 15, y); ctx.lineTo(x + 104, y + 250); ctx.lineTo(x - 104, y + 250); ctx.fill();
-      ctx.globalAlpha = 0.55; ctx.drawImage(glow('#ffd79a'), x - 34, y - 20, 68, 40);
+      ctx.globalAlpha = 0.55 * stage.light; ctx.drawImage(glow('#ffd79a'), x - 34, y - 20, 68, 40);
       for (let d = 0; d < 9; d++) {
         const id = i * 20 + d, fall = (scatter(id) + t * 0.00075 * (0.6 + scatter(id + 40))) % 1, spread = 15 + fall * 82;
         ctx.globalAlpha = 0.5 * Math.sin(fall * Math.PI) * (0.5 + 0.5 * Math.sin(t * 0.05 + id));
@@ -166,7 +167,7 @@ function templeAir(ctx, stage, cam, when) {
     }
   } else { // shafts of light
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = stage.light;
     for (let i = 0; i < 4; i++) {
       const x = 90 + i * 178 + (HOME - cam) * 0.86, w = 34 + scatter(i) * 40, beam = ctx.createLinearGradient(0, 40, 0, 330);
       const a = 0.075 + wobble(t * 0.5, i * 3) * 0.03;

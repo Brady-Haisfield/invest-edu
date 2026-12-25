@@ -28,19 +28,19 @@ export const MOVES = {
   grab: { anim: 'grab', grab: true, dmg: 108, area: [4, 40, 62, 150] },
 
   /* ------------------------------------------------------------------ Max */
-  plateToss: { name: 'PLATE TOSS', anim: 'special1', special: true, shot: 'plate' },
-  barRush: { name: 'BAR RUSH', anim: 'special2', special: true, state: 'charge', speed: 7.8, reach: 32, dmg: 88, guard: 18, push: 9, stop: 10, area: [8, 40, 66, 170], knock: [6.4, 6], big: true },
-  cleanPress: { name: 'CLEAN AND PRESS', anim: 'special3', special: true, safe: 11, dmg: 98, guard: 18, push: 8, stop: 11, area: [-52, 60, 62, 262], knock: [1.8, 11.6], big: true },
+  plateToss: { name: 'PLATE TOSS', blurb: 'Slings a weight plate across the screen.', anim: 'special1', special: true, shot: 'plate' },
+  barRush: { name: 'BAR RUSH', blurb: 'Charges in behind a loaded bar.', anim: 'special2', special: true, state: 'charge', speed: 7.8, reach: 32, dmg: 88, guard: 18, push: 9, stop: 10, area: [8, 40, 66, 170], knock: [6.4, 6], big: true },
+  cleanPress: { name: 'CLEAN AND PRESS', blurb: 'Rips a barbell overhead. Beats jump-ins.', anim: 'special3', special: true, safe: 11, dmg: 98, guard: 18, push: 8, stop: 11, area: [-52, 60, 62, 262], knock: [1.8, 11.6], big: true },
 
   /* ---------------------------------------------------------------- Brady */
-  thunderbolt: { name: 'THUNDERBOLT', anim: 'special1', special: true, shot: 'bolt' },
-  bowDown: { name: 'BOW DOWN', anim: 'special2', special: true, shot: 'wave' },
-  ascend: { name: 'ASCEND', anim: 'special3', special: true, state: 'ascend', safe: 14, dmg: 34, hits: 3, every: 6, guard: 14, push: 6, stop: 5, area: [-34, -260, 38, 190], knock: [1.6, 9.4], big: true },
+  thunderbolt: { name: 'THUNDERBOLT', blurb: 'Calls lightning down on the opponent.', anim: 'special1', special: true, shot: 'bolt' },
+  bowDown: { name: 'BOW DOWN', blurb: 'A golden wave that forces them to their knees.', anim: 'special2', special: true, shot: 'wave' },
+  ascend: { name: 'ASCEND', blurb: 'Rises to the heavens in a pillar of light.', anim: 'special3', special: true, state: 'ascend', safe: 14, dmg: 34, hits: 3, every: 6, guard: 14, push: 6, stop: 5, area: [-34, -260, 38, 190], knock: [1.6, 9.4], big: true },
 
   /* ------------------------------------------------------------------ Jon */
-  castHook: { name: 'CAST AND HOOK', anim: 'special1', special: true, state: 'cast', shot: 'hook' },
-  tackle: { name: 'TACKLE', anim: 'special2', special: true, state: 'charge', speed: 8.6, reach: 27, dmg: 82, guard: 17, push: 9, stop: 10, area: [6, 40, 52, 160], knock: [5.6, 6.6], big: true },
-  flyCast: { name: 'FLY CAST', anim: 'special3', special: true, safe: 8, dmg: 54, stun: 24, guard: 14, push: 8, stop: 8, area: [6, 70, 74, 200], react: 'hitHigh', snag: [10, 104, 196, 330] },
+  castHook: { name: 'CAST AND HOOK', blurb: 'Hooks them and reels them in.', anim: 'special1', special: true, state: 'cast', shot: 'hook' },
+  tackle: { name: 'TACKLE', blurb: 'Shoulder first, straight through them.', anim: 'special2', special: true, state: 'charge', speed: 8.6, reach: 27, dmg: 82, guard: 17, push: 9, stop: 10, area: [6, 40, 52, 160], knock: [5.6, 6.6], big: true },
+  flyCast: { name: 'FLY CAST', blurb: 'Whips the rod overhead. Snags jumpers.', anim: 'special3', special: true, safe: 8, dmg: 54, stun: 24, guard: 14, push: 8, stop: 8, area: [6, 70, 74, 200], react: 'hitHigh', snag: [10, 104, 196, 330] },
 
   /* --------------------------------------------------------------- supers */
   oneRepMax: { anim: 'super', super: true, state: 'overload', freeze: 48 },

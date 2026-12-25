@@ -5,8 +5,8 @@ import { INK, THEME } from './theme.js';
 const ease = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
 const stripe = i => { const s = Math.sin(i * 91.7) * 9371.3; return s - Math.floor(s); };
 
-/** @param {{who:object, t:number, length:number}} cut  @param {ImageBitmap} portrait */
-export function drawCutIn(ctx, { who, t, length }, portrait) {
+/** @param {{who:object, t:number, length:number}} cut  @param {ImageBitmap} portrait  @param {boolean} gentle  no bright flash */
+export function drawCutIn(ctx, { who, t, length }, portrait, gentle = false) {
   const { main, light, dark } = THEME[who.id], into = ease(t / 9), out = ease((t - length + 7) / 7), dir = who.side ? -1 : 1;
   const tall = 82 * into * (1 - out);
   ctx.save();
@@ -23,15 +23,16 @@ export function drawCutIn(ctx, { who, t, length }, portrait) {
       ctx.globalAlpha = 0.13 + stripe(i + 7) * 0.3; ctx.fillStyle = i % 3 ? '#ffffff' : INK; ctx.fillRect(dir > 0 ? 640 - x - long : x, y - slope * 0.4, long, 0.7 + stripe(i + 33) * 2.4);
     }
     ctx.globalAlpha = 1;
-    if (portrait) {
-      const h = 236, w = h * portrait.width / portrait.height, slide = (1 - into) * 260 - t * 0.5, x = 178 - slide;
-      ctx.save(); if (dir < 0) { ctx.translate(640, 0); ctx.scale(-1, 1); }
-      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(portrait, x - w / 2, 180 - h * 0.44, w, h); ctx.restore();
-    }
     ctx.restore();
+    if (portrait) { // the head breaks out over the top edge
+      const h = 232, w = h * portrait.width / portrait.height, slide = (1 - into) * 260 - t * 0.5, x = 172 - slide;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(650, 0); ctx.lineTo(650, 180 + tall - slope); ctx.lineTo(-10, 180 + tall + slope); ctx.closePath(); ctx.clip();
+      if (dir < 0) { ctx.translate(640, 0); ctx.scale(-1, 1); }
+      ctx.globalAlpha = Math.min(1, into * 1.6) * (1 - out); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(portrait, x - w / 2, 180 - h * 0.41, w, h); ctx.restore();
+    }
     const words = who.stats.super.name.split(' '), half = words.length > 3 ? 2 : Math.ceil(words.length / 2), lines = words.length > 1 ? [words.slice(0, half).join(' '), words.slice(half).join(' ')] : words;
     lines.forEach((line, i) => lettering(ctx, line, 320 + dir * 128 + (1 - ease((t - 4 - i * 3) / 8)) * 420 * dir, 180 + (i - (lines.length - 1) / 2) * 56, { size: 56, fill: ['#ffffff', light], edge: INK, width: 9, align: 'center', lean: 0.18 }));
   }
-  if (t < 5) { ctx.globalAlpha = (1 - t / 5) * 0.8; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 360); }
+  if (t < 5) { ctx.globalAlpha = (1 - t / 5) * (gentle ? 0.15 : 0.8); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 360); }
   ctx.restore();
 }

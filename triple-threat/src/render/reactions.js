@@ -60,7 +60,7 @@ export const REACTIONS = {
     fx.burst('spark', 18, who.x, 60, { spread: 180, speed: [0.6, 3], life: [26, 50], r: [2, 5], drag: 0.95, color: '#ffe28a' });
     fx.add('text', who.x, 150, { text: 'BOW DOWN!', r: 19, life: 58, vy: 0.4, color: '#ffe28a' });
   },
-  command(fx, { who }) { fx.light(0.5, '#ffe9a8'); fx.add('ring', who.x, 110, { r: 20, r2: 330, life: 30, w: 10, color: '#ffd45a' }); fx.skyGoal = 0.78; },
+  command(fx, { who }) { fx.light(0.5, '#ffe9a8'); fx.add('ring', who.x, 110, { r: 20, r2: 330, life: 30, w: 10, color: '#ffd45a' }); fx.skyGoal = 1; },
   hooked(fx, { to }) {
     const [x, y] = to.heart;
     fx.add('star', x, y, { r: 46, life: 11, color: '#d9fbff', edge: '#1fb2d6', n: 4 });
