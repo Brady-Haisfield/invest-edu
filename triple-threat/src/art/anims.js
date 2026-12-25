@@ -82,7 +82,7 @@ const MOVES = {
     sprint: () => cycle(10, 2, sprintPose),
     finish: [K('kickoff', 3, { tw: 1 }), K('flykick', 10, { hit: true, tw: 2, tt: 1 }), K('squat', 6, { tw: 2 }), K('stance', 2, { tw: 3 })],
     power: [K('gear0', 8, { tw: 2 }), K('gear1', 26, { tw: 2 }), K('stance', 2, { tw: 3 })],
-    win: [K('intro', 14, { tw: 2 }), K('win', 90, { tw: 4 })],
+    win: [K('intro', 14, { tw: 2 }), K('gear1', 7, { tw: 2 }), K('win', 90, { tw: 2 })],
     intro: [K('intro', 20), K(pose({ p: [0, 89.5], fa: [16, -16], hd: [0, 0, 14] }, lookupPose('max', 'intro')), 8, { tw: 1 }), K('intro', 16), K('stance', 2, { tw: 4 })],
   },
   brady: {
