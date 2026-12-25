@@ -69,6 +69,13 @@ test('Brady makes people kneel, but not twice in a row', () => {
   assert.equal(count(events, 'hit'), 2);
 });
 
+test('Ascend carries people up through all three hits', () => {
+  for (const id of ['max', 'brady', 'jon']) {
+    const m = ready({ ids: ['brady', id], gap: 70 });
+    assert.equal(count(play(m, 'down+special:2', '', 110), 'hit'), 3, id);
+  }
+});
+
 test('in God Mode Brady heals and his wave crosses the screen', () => {
   const m = ready({ ids: ['brady', 'max'], gap: 500 }), f = m.fighters[0];
   assert.equal(count(play(m, 'right+special:2', '', 100), 'bow'), 0);

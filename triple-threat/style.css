@@ -4,7 +4,7 @@ body { background: radial-gradient(120% 90% at 50% 0%, #33131a 0%, #140b12 60%, 
 #loading { position: fixed; inset: 0; margin: auto; height: 1.4em; padding: 0 24px; text-align: center; font: 600 18px/1.4 system-ui, sans-serif; }
 
 /* on-screen buttons */
-#pad { position: fixed; inset: 0; pointer-events: none; --unit: min(15.5vh, 10vw); font: 800 calc(var(--unit) * .23)/1 system-ui, sans-serif; }
+#pad { position: fixed; inset: 0; pointer-events: none; --unit: min(15.5vh, 10vw); font: 800 calc(var(--unit) * .2)/1 system-ui, sans-serif; }
 #pad[hidden] { display: none; }
 #pad .stick { position: absolute; left: max(10px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: calc(var(--unit) * 2.7); height: calc(var(--unit) * 2.7); border-radius: 50%; background: rgba(255, 246, 224, .1); border: 2px solid rgba(255, 246, 224, .3); pointer-events: auto; touch-action: none; }
 #pad .stick i { position: absolute; inset: 29%; border-radius: 50%; background: rgba(255, 246, 224, .55); box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
@@ -18,7 +18,7 @@ body { background: radial-gradient(120% 90% at 50% 0%, #33131a 0%, #140b12 60%, 
 #pad .power.ready, #pad .super.ready { opacity: 1; background: #ffc93a; color: #140b12; animation: ready .7s ease-in-out infinite alternate; }
 #pad .super.ready { background: #ff5a26; color: #fff; }
 #pad .pause { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 50%; width: 44px; height: 44px; margin: 58px 0 0 -22px; font-size: 14px; opacity: .75; }
-body.tall #pad { inset: var(--below) 0 0; --unit: min(17vw, 13vh); }
+body.tall #pad { inset: var(--below) 0 0; --unit: min(15vw, 13vh); }
 body.tall #pad .stick, body.tall #pad .buttons { top: 0; bottom: 0; margin: auto 0; }
 body.tall #pad .buttons { height: calc(var(--unit) * 2.16); }
 body.tall #pad .pause { margin-top: 0; }

@@ -3,6 +3,8 @@ import { INK } from './render/theme.js';
 
 const TICK = 1000 / 60, MOST = 5; // never catch up more than this many ticks at once
 const WIPE = 13;
+const LOOK = 90;                // frames between two checks of how well the computer keeps up
+const SLOW = 20.5;              // milliseconds a frame; more than this and the game feels slow
 
 export class App {
   /**
@@ -10,10 +12,11 @@ export class App {
    * @param {{input:object, sound:object, art:object, options:object, touch:object}} parts
    */
   constructor(canvas, parts) {
-    Object.assign(this, parts, { canvas, ctx: canvas.getContext('2d', { alpha: false }), screen: null, next: null, wipe: 0, t: 0, owed: 0, last: 0, fingers: false });
+    Object.assign(this, parts, { canvas, ctx: canvas.getContext('2d', { alpha: false }), screen: null, next: null, wipe: 0, t: 0, owed: 0, last: 0, fingers: false, detail: 1, watch: { frames: 0, time: 0, before: 0, done: false } });
     this.layout();
     addEventListener('resize', () => this.layout());
     for (const [event, type] of [['pointermove', 'move'], ['pointerdown', 'down']]) canvas.addEventListener(event, e => this.#pointer(e, type));
+    for (const type of ['pointerup', 'touchend']) addEventListener(type, () => this.input.onUse('pointer')); // phones allow sound only once the finger lifts
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.screen?.away?.(); this.sound.asleep(document.hidden); });
     addEventListener('blur', () => this.screen?.away?.());
     requestAnimationFrame(now => this.#frame(now));
@@ -21,7 +24,7 @@ export class App {
 
   /** The largest 16:9 picture that fits; in portrait it sits at the top with room for the buttons below. */
   layout() {
-    const { innerWidth: w, innerHeight: h } = window, tall = h > w * 1.05, wide = Math.min(w, h * 16 / 9), high = wide * 9 / 16, sharp = Math.min(3, wide * Math.min(2, devicePixelRatio || 1) / 640);
+    const { innerWidth: w, innerHeight: h } = window, tall = h > w * 1.05, wide = Math.min(w, h * 16 / 9), high = wide * 9 / 16, sharp = Math.max(1, Math.min(3, wide * Math.min(2, devicePixelRatio || 1) / 640) * this.detail);
     document.body.classList.toggle('tall', tall);
     Object.assign(this.canvas.style, { width: `${wide}px`, height: `${high}px`, left: `${(w - wide) / 2}px`, top: `${tall ? Math.min(h * 0.1, h - high) : (h - high) / 2}px` });
     document.body.style.setProperty('--below', `${(tall ? Math.min(h * 0.1, h - high) : 0) + high}px`);
@@ -55,13 +58,29 @@ export class App {
   #frame(now) {
     requestAnimationFrame(next => this.#frame(next));
     let gone = now - this.last; this.last = now;
-    if (gone > 400) gone = TICK;                        // back from another tab
+    if (gone > 400) gone = TICK; else this.#keepUp(gone); // more than that: back from another tab
     if (Math.abs(gone - TICK) < 2.5) gone = TICK;        // smooth on 60 Hz screens
     this.owed += gone;
     let ticks = 0;
     while (this.owed >= TICK - 0.01 && ticks < MOST) { this.tick(); this.owed -= TICK; ticks++; }
     if (ticks === MOST) this.owed = 0;
     if (ticks) this.draw();
+  }
+
+  /** On a slow computer, draw with fewer pixels. If that does not help, the pixels were not the problem. */
+  #keepUp(gone) {
+    const { watch } = this;
+    if (watch.done || !this.screen?.heavy) return;
+    watch.time += gone;
+    if (++watch.frames < LOOK && watch.time < 2000) return;
+    const now = watch.time / watch.frames;
+    watch.frames = watch.time = 0;
+    if (watch.before && now > watch.before * 0.93) { this.detail = watch.detail; watch.done = true; this.layout(); return; }
+    if (now < SLOW) return;
+    if (this.canvas.width <= 640) { watch.done = true; return; }
+    Object.assign(watch, { before: now, detail: this.detail });
+    this.detail *= 0.75;
+    this.layout();
   }
 
   tick() {

@@ -52,6 +52,9 @@ export class Fight {
     this.say = name => sound.play(name);
   }
 
+  /** Worth watching whether the computer keeps up. */
+  get heavy() { return !this.paused && !this.result; }
+
   enter() { this.app.sound.music(this.setup.stage); }
   leave() { this.app.touch?.show(false); this.app.sound.hush(); }
   /** The window lost focus. */
@@ -90,6 +93,7 @@ export class Fight {
 
   #play() {
     const { match, arena, hud, app } = this;
+    hud.raised = app.fingers;
     arena.fx.gentle = !app.options.flashes; arena.fx.still = !app.options.shake;
     const events = match.phase === 'over' ? [] : match.step(this.#inputs());
     arena.update(events); hud.update(events); app.sound.follow(events, match, arena.cam);

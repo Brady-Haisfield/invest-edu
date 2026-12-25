@@ -5,6 +5,7 @@ import { INK, THEME } from './theme.js';
 
 const BAR = { x: 50, y: 11, w: 236, h: 13, lean: 0.42 };
 const METER_BAR = { x: 16, y: 338, w: 168, h: 9, lean: 0.42 };
+const RAISE = 270; // how far up the power bars move to make room for thumbs
 const pop = (t, n = 7) => 1 + Math.max(0, 1 - t / n) ** 2;
 
 /** A slanted box; the slant mirrors on the right half of the screen. */
@@ -13,9 +14,12 @@ function slab(ctx, x, y, w, h, lean) {
 }
 
 export class Hud {
-  /** @param {{faces:Record<string, ImageBitmap>, hints?:[object, object]}} o  hints: key names shown when a power is ready */
+  /**
+   * Set `raised` to show the power bars at the top, clear of the on-screen buttons.
+   * @param {{faces:Record<string, ImageBitmap>, hints?:[object, object]}} o  hints: key names shown when a power is ready
+   */
   constructor(match, { faces, things, hints = [{}, {}] }) {
-    Object.assign(this, { match, faces, things, hints, t: 0, words: [] });
+    Object.assign(this, { match, faces, things, hints, t: 0, words: [], raised: false });
     this.sides = match.fighters.map(f => ({ f, lag: 1, wait: 0, meter: 0, combo: null, ready: 99 }));
   }
 
@@ -63,7 +67,9 @@ export class Hud {
     this.sides.forEach((s, i) => {
       ctx.save();
       if (i) { ctx.translate(640, 0); ctx.scale(-1, 1); }
-      this.#health(ctx, s, i); this.#meter(ctx, s, i);
+      this.#health(ctx, s, i);
+      if (this.raised) ctx.translate(0, -RAISE);
+      this.#meter(ctx, s, i);
       ctx.restore();
       this.#combo(ctx, s, i);
     });
@@ -108,11 +114,11 @@ export class Hud {
       ctx.save(); ctx.translate(px, 35); ctx.rotate(Math.PI / 4); ctx.fillStyle = won ? '#ffc93a' : 'rgba(20, 8, 14, .8)'; ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1; ctx.fillRect(-3.7, -3.7, 7.4, 7.4); ctx.strokeRect(-3.7, -3.7, 7.4, 7.4);
       ctx.restore();
     }
-    let ix = 52;
+    let ix = this.raised ? 208 : 52; const iy = this.raised ? 71 : 53;
     for (const [kind, left] of [['glove', f.buffs.glove / 360], ['kicks', f.buffs.kicks / 360], ['shield', f.buffs.shield ? 1 : 0]]) {
       if (left <= 0) continue;
-      ctx.save(); ctx.globalAlpha = left < 0.25 && this.t % 14 < 7 ? 0.35 : 1; ctx.fillStyle = 'rgba(12, 5, 12, .66)'; ctx.beginPath(); ctx.arc(ix + 8, 53, 8.5, 0, 7); ctx.fill();
-      this.things?.put(ctx, kind, ix + 8, 53, { scale: 0.42 }); ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ix + 8, 53, 8.5, -1.571, -1.571 + 6.283 * left); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = left < 0.25 && this.t % 14 < 7 ? 0.35 : 1; ctx.fillStyle = 'rgba(12, 5, 12, .66)'; ctx.beginPath(); ctx.arc(ix + 8, iy, 8.5, 0, 7); ctx.fill();
+      this.things?.put(ctx, kind, ix + 8, iy, { scale: 0.42 }); ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ix + 8, iy, 8.5, -1.571, -1.571 + 6.283 * left); ctx.stroke(); ctx.restore();
       ix += 21;
     }
   }
@@ -138,11 +144,13 @@ export class Hud {
 
   #combo(ctx, { combo }, i) {
     if (!combo) return;
+    ctx.save(); if (this.raised) ctx.translate(0, 26);
     const x = i ? 616 : 24, align = i ? 'right' : 'left', slide = Math.max(0, 1 - combo.left / 10) * (i ? 90 : -90);
     lettering(ctx, String(combo.hits), x + slide, 98, { size: 46, fill: ['#fffbe0', '#ffc93a', '#ff7a1e'], edge: INK, width: 7, align, lean: 0.14, grow: pop(combo.t, 6) });
     const wide = widthOf(ctx, String(combo.hits), 46) + 8;
     lettering(ctx, 'HITS', x + (i ? -wide : wide) + slide, 92, { size: 21, fill: '#fff', edge: INK, width: 5, align, lean: 0.14 });
     label(ctx, `${combo.damage} DAMAGE`, x + (i ? -wide : wide) + slide, 111, { size: 11.5, fill: '#ffe2ae', edge: INK, width: 3, align });
+    ctx.restore();
   }
 
   #clock(ctx, m) {

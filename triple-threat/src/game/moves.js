@@ -35,7 +35,7 @@ export const MOVES = {
   /* ---------------------------------------------------------------- Brady */
   thunderbolt: { name: 'THUNDERBOLT', blurb: 'Calls lightning down on the opponent.', anim: 'special1', special: true, shot: 'bolt' },
   bowDown: { name: 'BOW DOWN', blurb: 'A golden wave that forces them to their knees.', anim: 'special2', special: true, shot: 'wave' },
-  ascend: { name: 'ASCEND', blurb: 'Rises to the heavens in a pillar of light.', anim: 'special3', special: true, state: 'ascend', safe: 14, dmg: 38, hits: 3, every: 6, guard: 14, push: 6, stop: 5, area: [-34, -260, 38, 190], knock: [1.6, 9.4], big: true },
+  ascend: { name: 'ASCEND', blurb: 'Rises to the heavens in a pillar of light.', anim: 'special3', special: true, state: 'ascend', safe: 14, dmg: 33, hits: 3, every: 6, guard: 14, push: 6, stop: 5, area: [-46, -260, 58, 190], knock: [1.2, 9.4], big: true },
 
   /* ------------------------------------------------------------------ Jon */
   castHook: { name: 'CAST AND HOOK', blurb: 'Hooks them and reels them in.', anim: 'special1', special: true, state: 'cast', shot: 'hook' },
