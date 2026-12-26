@@ -10,7 +10,7 @@ import { HITS, MOVES, SUPERS } from './moves.js';
 import { GRAVITY, METER } from './rules.js';
 import { SHOTS } from './shots.js';
 
-const BREAK = 9; // ticks after being grabbed in which punch and kick together still break free
+const BREAK = 14; // ticks after being grabbed in which a tap on block still breaks free
 
 /** The three legs of Swim Bike Run. The last one ends in a flying kick. */
 const LEGS = [
@@ -42,14 +42,13 @@ export function begin(f, m, move) {
   m.emit(move.super ? 'super' : move.special ? 'special' : 'swing', { who: f, move });
 }
 
-/** The special being asked for: button plus direction, or the classic stick motions. */
-function wantedSpecial(f, foe) {
-  const c = f.controls, { moves } = f.stats;
-  if (c.has('special')) return ['special', f.specialFor(foe)];
-  if (c.has('punch') && c.motion([6, 2, 3])) return ['punch', MOVES[moves.updown]];
-  if (c.has('punch') && c.motion([2, 3, 6])) return ['punch', MOVES[moves.neutral]];
-  if (c.has('kick') && c.motion([2, 3, 6])) return ['kick', MOVES[moves.forward]];
-  return null;
+/** The hit button: whatever makes sense from here. */
+function bestHit(f, foe) {
+  const { down, dir } = f.controls.aim.hit, far = Math.abs(foe.x - f.x), ahead = dir === f.face;
+  if (down) return MOVES.sweep;
+  if (ahead && far < 84 && STATES[foe.state].throwable && foe.guards(f) && !foe.airborne && foe.safe <= 0) return MOVES.grab;
+  if (ahead) return far < 128 ? MOVES.heavy : MOVES.lunge;
+  return far < 112 ? MOVES.jab : MOVES.kick;
 }
 
 /**
@@ -57,21 +56,22 @@ function wantedSpecial(f, foe) {
  * @param {boolean} [cancel] interrupting a normal that connected: only specials and supers
  */
 function act(f, m, cancel = false) {
-  const c = f.controls, foe = m.foe(f);
+  const c = f.controls, foe = m.foe(f), able = !cancel && !f.powered && f.meter >= METER.power;
   const start = move => { f.faceTo(foe); begin(f, m, move); return true; };
-  if (f.meter >= METER.super && c.take('super')) return start(MOVES[SUPERS[f.id]]);
-  if (!cancel && !f.powered && f.meter >= METER.power && c.take('power')) {
+  if (f.meter >= METER.super && (c.take('super') || c.take('big'))) return start(MOVES[SUPERS[f.id]]);
+  if (able && (c.take('power') || c.take('big'))) {
     f.gain(-METER.power);
     Object.assign(f, { move: null, vx: 0, safe: 50 });
     f.enter('power', 'power');
     m.emit('power', { who: f });
     return true;
   }
-  const special = wantedSpecial(f, foe);
-  if (special && !(special[1].shot && m.shotOf(f))) { c.take(special[0]); return start(special[1]); }
+  const special = c.has('special') && f.specialFor(foe);
+  if (special && !(special.shot && m.shotOf(f))) { c.take('special'); return start(special); }
   if (cancel) return false;
   if (c.both('punch', 'kick')) { c.take('punch'); c.take('kick'); return start(MOVES.grab); }
   const pick = (button, low, ahead, plain) => MOVES[c.aim[button].down ? low : c.aim[button].dir === f.face ? ahead : plain];
+  if (c.has('hit') && !c.now.up) { c.take('hit'); return start(bestHit(f, foe)); } // with up: jump first, then hit
   if (c.take('kick')) return start(pick('kick', 'sweep', 'lunge', 'kick'));
   if (c.take('punch')) return start(pick('punch', 'low', 'heavy', 'jab'));
   return false;
@@ -104,9 +104,10 @@ export const STATES = {
       if (!m.live) { f.show('idle'); return; }
       if (act(f, m)) return;
       const tapped = c.takeDash();
+      if (c.now.block) { f.show(f.low ? 'guardLow' : 'guard'); return; }
       if (tapped && !f.low) { dash(f, m, tapped); return; }
       if (c.now.up) { f.heading = c.dir; f.enter('crouchJump', 'jumpIn'); return; }
-      if (f.retreats(foe) && m.threatens(foe, f)) { f.show(f.low ? 'guardLow' : 'guard'); return; }
+      if (f.guards(foe) && m.threatens(foe, f)) { f.show(f.low ? 'guardLow' : 'guard'); return; }
       if (f.low) {
         if (f.anim === 'crouchIn' ? f.finished : f.anim === 'guardLow') f.play('crouch');
         else if (f.anim !== 'crouch' && f.anim !== 'crouchIn') f.play('crouchIn');
@@ -133,7 +134,7 @@ export const STATES = {
     tick(f, m) {
       const c = f.controls;
       if (!f.move && m.live) {
-        if (c.take('kick')) begin(f, m, MOVES.airkick);
+        if (c.take('hit') || c.take('kick')) begin(f, m, MOVES.airkick);
         else if (c.take('punch')) begin(f, m, MOVES.airpunch);
       }
       if (!f.move) f.show(Math.abs(f.vx) > 1 && f.vy < 10 && f.vy > -7.5 ? 'flip' : f.vy > 3 ? 'rise' : f.vy > -3 ? 'peak' : 'fall');
@@ -167,6 +168,7 @@ export const STATES = {
       }
       if (move.normal && f.touched && !f.frame.hit) {
         if (act(f, m, true)) return;
+        if (move.chain && c.take('hit')) { begin(f, m, MOVES[c.aim.hit.down ? 'sweep' : move.crouch ? 'jab' : move.chain]); return; }
         if (move.chain && c.take('punch')) { begin(f, m, MOVES[c.aim.punch.down ? 'low' : move.crouch ? 'jab' : move.chain]); return; }
       }
       if (f.finished) f.relax();
@@ -330,7 +332,7 @@ export const STATES = {
   held: {
     untouchable: true,
     tick(f, m) {
-      if (f.holder?.state === 'toss' && f.t < BREAK && f.controls.both('punch', 'kick')) { m.breakFree(f.holder, f); return; }
+      if (f.holder?.state === 'toss' && f.t < BREAK && (f.controls.has('block') || f.controls.both('punch', 'kick'))) { m.breakFree(f.holder, f); return; }
       if (!f.holder) { f.vy = 2; f.y = Math.max(f.y, 0.1); f.enter('flying', 'launch'); }
     },
   },
@@ -359,6 +361,11 @@ export const STATES = {
   },
 
   getup: { untouchable: true, tick(f) { if (f.finished) f.relax(); } },
+
+  /** Part of Froth Bros Unite, which moves everyone itself; see froth.js. */
+  spellbound: { untouchable: true, tick() {} },
+  /** Nothing left but a puddle. */
+  melted: { untouchable: true, tick() {} },
 
   /* ------------------------------------------------------------ ceremonies */
 

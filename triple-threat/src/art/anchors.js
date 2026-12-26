@@ -12,7 +12,7 @@ export const BUILDS = {
 
 /**
  * @returns {Record<string, number[]>} points in the fighter's own space:
- *   nh/fh near and far hand, nf/ff feet, hd head, ch chest, hip, and tip of the fishing rod when one is held
+ *   nh/fh near and far hand, nf/ff feet, hd head, ch chest, hip, tip of the fishing rod and lip of the can when one is held
  */
 export function anchorsOf(build, ps) {
   const j = solve(ps, build), { near, far, HC, headTurn } = j, a = headTurn * RAD;
@@ -26,6 +26,10 @@ export function anchorsOf(build, ps) {
     out.tip = world([
       W[0] + Math.cos(grip) * 7 + Math.cos(rod) * ps.prop.len - Math.sin(rod) * bow,
       W[1] + Math.sin(grip) * 7 + Math.sin(rod) * ps.prop.len + Math.cos(rod) * bow]);
+  }
+  if (ps.prop?.type === 'can') {
+    const { W, E } = near, grip = Math.atan2(W[1] - E[1], W[0] - E[0]), can = ps.prop.ang * RAD;
+    out.lip = world([W[0] + Math.cos(grip) * 9 + Math.cos(can) * 9, W[1] + Math.sin(grip) * 9 + Math.sin(can) * 9]);
   }
   return out;
 }

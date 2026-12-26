@@ -113,6 +113,16 @@ export const POSES = {
   bow: pose({ ...KNEELING, p: [-22, 32], ln: 74, cv: 26, hd: [2, -3, 24], naw: [62, 6], nh: 'flat', nha: 0, ne: -1, faw: [70, 7], fh: 'flat', fha: 0, fe: -1, face: 'closed' }),
   slump: pose({ p: [-6, 80], ln: 16, cv: 26, hd: [1, -1, 20], na: [-6, -54], fa: [24, -52], nl: [-22, 0, 0], fl: [18, 0, 0], face: 'closed' }),
 
+  /* --------------------------------------------------- Froth Bros Unite */
+  // the one who caught the can drinks it and calls his friend…
+  can: pose({ p: [-3, 86], cy: 62, ln: 0, cv: 2, hd: [0, 0, 10], na: [30, -14], fa: [26, -34], fe: 1, prop: { type: 'can', ang: 84 }, front: ['na'], face: 'smug' }),
+  gulp: pose({ p: [-6, 88], cy: 58, ln: -9, cv: -8, hd: [-1, 0, -26], na: [14, 14], fa: [12, -44], fh: 'fist', prop: { type: 'can', ang: 212 }, nl: [-28, 0, -8], fl: [26, 0, 0], front: ['na'], face: 'closed' }),
+  call: pose({ p: [0, 89], hy: 50, cy: 80, ln: -4, cv: -5, hd: [0, 0, -12], na: [-23, 45], ne: -1, fa: [34, -30], prop: { type: 'can', ang: 88 }, nl: [-28, 0, 0], fl: [28, 0, 0], front: ['na'], face: 'shout', sway: -0.4 }),
+  // …who flies in, empties his own can over the other one and raises what is left
+  swoop: pose({ p: [-6, 74], hy: 20, cy: 34, ln: 66, cv: 6, hd: [0, 0, -30], na: [-2, -34], fa: [58, 22], prop: { type: 'can', ang: 60 }, nl: [-84, 40, -78], fl: [-72, 50, -78], front: ['fa', 'na'], face: 'smug', sway: 1 }),
+  pour: pose({ p: [-4, 78], hy: 40, cy: 44, ln: 20, cv: 10, hd: [0, 0, 6], na: [50, 4], fa: [18, -36], prop: { type: 'can', ang: -38 }, nl: [-34, 4, -64], fl: [-6, 16, -52], front: ['na'], face: 'smug', sway: 0.5 }),
+  cheers: pose({ p: [0, 80], hy: 60, cy: 80, ln: -4, cv: -4, hd: [0, 0, -6], na: [-24, 48], ne: -1, fa: [34, -28], prop: { type: 'can', ang: 88 }, nl: [-20, 6, -58], fl: [8, 16, -50], front: ['na'], face: 'shout', sway: 0.4 }),
+
   /* ------------------------------------------------------------- Max moves */
   'max.toss0': pose({ p: [-10, 78], cy: 104, ln: -4, na: [-46, -24], nh: 'grip', fa: [34, 2], prop: { type: 'wheel' }, face: 'grit' }),
   'max.toss1': pose({ p: [14, 76], hy: 6, cy: -20, ln: 18, na: [74, -8], nh: 'open', nha: 6, fa: [-18, -20], nl: [-38, 0, -46], fl: [36, 0, 0], face: 'shout', sway: 0.8 }),

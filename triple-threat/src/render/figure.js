@@ -1,4 +1,5 @@
 /** Draws one fighter: shadow on the floor, glow when powered up, afterimages when fast, and the picture itself. */
+import { drawMelting } from './froth.js';
 import { THEME } from './theme.js';
 import { glow } from './textures.js';
 
@@ -28,7 +29,7 @@ const QUICK = new Set(['rush', 'sprint', 'dashF', 'dashB', 'ascend']);
 export class Figure {
   /** @param {{base:object, power:object}} forms  drawings for the normal and powered-up look */
   constructor(fighter, forms) {
-    Object.assign(this, { f: fighter, forms, last: null, trail: [], flash: 0, t: 0 });
+    Object.assign(this, { f: fighter, forms, last: null, trail: [], flash: 0, t: 0, soak: null }); // soak: { wet, melt } while stout is being poured over him
   }
 
   /** Judgment Day shows Brady as the god he is, powered up or not. */
@@ -60,7 +61,7 @@ export class Figure {
   /** Shadow and reflection. The canvas origin is the ground at x = 0, y points down. */
   drawFloor(ctx, plan) {
     const { f } = this, p = this.picture();
-    if (!p) return;
+    if (!p || f.state === 'melted') return;
     const [slide, squash, dark] = plan.shadow;
     ctx.save();
     ctx.translate(f.x, 0);
@@ -72,7 +73,7 @@ export class Figure {
       ctx.drawImage(p.img, p.x, p.y, p.w, p.h);
       ctx.restore();
     }
-    const fade = Math.max(0.35, 1 - f.y / 260);
+    const fade = Math.max(0.35, 1 - f.y / 260) * (1 - (this.soak?.melt ?? 0));
     ctx.save();
     ctx.globalAlpha = dark * fade;
     ctx.transform(f.face, 0, -slide, squash, slide * f.y, -squash * f.y);
@@ -90,10 +91,11 @@ export class Figure {
 
   draw(ctx, { shake = 0 } = {}) {
     const { f } = this, p = this.picture();
-    if (!p) return;
+    if (!p || f.state === 'melted') return;
     this.#trail(ctx);
     ctx.save();
     ctx.translate(f.x + shake, -f.y);
+    if (this.soak?.wet) { drawMelting(ctx, p, { ...this.soak, face: f.face, t: this.t }); ctx.restore(); return; }
     if (this.godly) this.#aura(ctx, p);
     if (f.id === 'brady' && this.godly) this.#halo(ctx);
     ctx.save();

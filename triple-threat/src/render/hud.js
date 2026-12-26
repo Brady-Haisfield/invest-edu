@@ -48,7 +48,7 @@ export class Hud {
     else if (e.type === 'fight') this.say('FIGHT!', { size: 104, life: 46, enter: 'slam' });
     else if (e.type === 'ko') { this.words = []; this.say(e.both ? 'DOUBLE K.O.' : 'K.O.', { size: e.both ? 92 : 148, life: 128, enter: 'slam', fill: ['#fff2c0', '#ff8a1e', '#d81414'] }); }
     else if (e.type === 'timeup') this.say('TIME UP', { life: 90, enter: 'slam' });
-    else if (e.type === 'super') this.words = []; // time stands still now: a word would stay on top of the cut-in
+    else if (e.type === 'super' || e.type === 'froth') this.words = []; // time stands still now: a word would stay on top of the cut-in
     else if (e.type === 'winner') {
       this.words = [];
       this.say(winner ? `${winner.stats.name} WINS` : 'DRAW', { life: 165, enter: 'slide', y: 116, size: 66, fill: winner ? ['#ffffff', THEME[winner.id].light, THEME[winner.id].main] : undefined });
@@ -138,7 +138,7 @@ export class Hud {
       slab(ctx, x + 4, y - 7.5, (w - 4) * f.power / POWER_TICKS, 3, lean); ctx.fillStyle = f.power < 120 && this.t % 14 < 7 ? '#fff' : theme.aura[1]; ctx.fill();
       this.#write(ctx, i, f.stats.power.name, x + 6, y - 16, { size: 11, fill: theme.light, edge: INK, width: 3, lean: 0.1 });
     } else if (full || ready) {
-      const [key, name] = full ? [keys.super, f.stats.super.name] : [keys.power, f.stats.power.name];
+      const [key, name] = [keys.big, full ? f.stats.super.name : f.stats.power.name];
       const grow = pop(s.ready, 10); let at = x + 4;
       if (key) { const wide = widthOf(ctx, key, 9) + 8; ctx.fillStyle = blink ? '#fff' : theme.light; ctx.beginPath(); ctx.roundRect(at, y - 21, wide, 12.5, 2.6); ctx.fill(); this.#write(ctx, i, key, at + wide / 2, y - 14.4, { size: 9, fill: INK, align: 'center' }); at += wide + 5; }
       this.#write(ctx, i, `${name}${full ? '!' : ''}`, at, y - 14.6, { size: 11.5, fill: full && blink ? '#ffffff' : theme.light, edge: INK, width: 3, lean: 0.1, grow });

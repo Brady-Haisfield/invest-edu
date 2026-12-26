@@ -1,7 +1,8 @@
 /** One match: two fighters, everything flying around them, the referee and the clock. No drawing, no sound. */
 import { CHIP, HITS } from './moves.js';
-import { BOW_REST, Dice, MAX_JUGGLE, MAX_ROUNDS, METER, PICKUPS, PICKUP_GAP, PICKUP_LIFE, RACE, ROUND_SECONDS, SCALING, STAGE, WINS_NEEDED } from './rules.js';
+import { BOW_REST, CAN, Dice, FIGHTERS, MAX_JUGGLE, MAX_ROUNDS, METER, PICKUPS, PICKUP_GAP, PICKUP_LIFE, RACE, ROUND_SECONDS, SCALING, STAGE, WINS_NEEDED } from './rules.js';
 import { Fighter } from './fighter.js';
+import { Froth } from './froth.js';
 import { SHOTS } from './shots.js';
 import { STATES } from './states.js';
 
@@ -16,7 +17,7 @@ export class Match {
   constructor({ ids, seed = 1, seconds = ROUND_SECONDS, practice = false, pickups = true }) {
     this.dice = new Dice(seed);
     this.fighters = [new Fighter(ids[0], 0), new Fighter(ids[1], 1, ids[0] === ids[1])];
-    Object.assign(this, { seconds, practice, usePickups: pickups, round: 0, results: [], events: [], clock: 0 });
+    Object.assign(this, { seconds, practice, usePickups: pickups, round: 0, results: [], events: [], clock: 0, canFell: false });
     this.#startRound();
   }
 
@@ -47,8 +48,8 @@ export class Match {
 
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   launch(shot) { this.shots.push({ t: -1, dead: false, ...shot }); }
-  /** Everything holds its breath while a super is announced. */
-  cutIn(who, length) { this.cut = { who, t: 0, length }; }
+  /** Everything holds its breath while a super is announced. `friend`: id of someone joining in. */
+  cutIn(who, length, friend = null) { this.cut = { who, t: 0, length, friend }; }
 
   /* ------------------------------------------------------------------- tick */
 
@@ -61,12 +62,16 @@ export class Match {
     this.events = [];
     this.clock++;
     const frozen = !!this.cut || this.stop > 0;
-    this.fighters.forEach((f, i) => f.controls.feed(inputs[i], f.x < this.foe(f).x ? 1 : -1, frozen));
+    this.fighters.forEach((f, i) => f.controls.feed(inputs[i], frozen));
     if (this.cut) { if (++this.cut.t >= this.cut.length) this.cut = null; return this.events; }
     if (this.stop > 0) { this.stop--; return this.events; }
     if (this.slow > 0 && --this.slow % 3) return this.events;
 
     this.age++;
+    if (this.froth) {
+      this.froth.tick(this);
+      if (this.froth?.busy) return this.events;
+    }
     this.#referee();
     for (const f of this.fighters) { f.before = f.x; f.advance(); f.wearOff(this); }
     // whoever is holding someone moves first, so the one being held can follow
@@ -113,6 +118,7 @@ export class Match {
     foe.face = -f.face;
     f.enter('toss', 'toss');
     foe.enter('held', 'hitHigh');
+    foe.controls.take('block'); // only a press from now on breaks the hold
     this.emit('grab', { who: f });
   }
 
@@ -138,7 +144,7 @@ export class Match {
   command(by, to) {
     this.emit('command', { who: by });
     const { guard, untouchable } = STATES[to.state];
-    if (to.ko || untouchable || to.airborne || to.safe > 0 || (guard && to.retreats(by))) return;
+    if (to.ko || untouchable || to.airborne || to.safe > 0 || (guard && to.guards(by))) return;
     Object.assign(to, { move: null, vx: 0, low: true, stun: 84 });
     to.enter('bow', 'bowIn');
   }
@@ -198,7 +204,8 @@ export class Match {
   }
 
   #blocks(to, by, hit, state) {
-    if (hit.sure || hit.unblockable || !state.guard || to.airborne || !to.retreats(by)) return false;
+    if (hit.sure || hit.unblockable || !state.guard || to.airborne || !to.guards(by)) return false;
+    if (to.controls.now.block) return true; // the block button takes care of high and low
     return hit.level === 'low' ? to.low : hit.level === 'high' ? !to.low : true;
   }
 
@@ -273,18 +280,16 @@ export class Match {
   /* --------------------------------------------------------------- pickups */
 
   #deliver() {
-    if (!this.usePickups) return;
-    const p = this.pickup;
-    if (!p) {
-      if (this.live && --this.nextDrop <= 0) {
+    if (!this.pickup) {
+      if (this.usePickups && this.live && --this.nextDrop <= 0) {
         const x = this.#inside(this.middle + this.dice.range(-190, 190));
-        this.pickup = { kind: this.dice.pick(Object.keys(PICKUPS)), x, y: 330, t: 0 };
+        this.dropItem(!this.canFell && this.dice.chance(CAN.chance) ? 'can' : this.dice.pick(Object.keys(PICKUPS)), x);
         this.nextDrop = this.dice.int(...PICKUP_GAP);
-        this.emit('drop', { x, kind: this.pickup.kind });
       }
-      return;
     }
-    p.t++;
+    if (!this.pickup) return;
+    const p = this.pickup;
+    if (p.t++ === 0) this.emit('drop', { x: p.x, kind: p.kind });
     p.y = Math.max(0, p.y - 1.7);
     if (p.t > PICKUP_LIFE) { this.pickup = null; return; }
     if (!this.live) return;
@@ -292,6 +297,7 @@ export class Match {
     const taker = this.fighters.filter(able).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
     if (!taker) return;
     this.pickup = null;
+    if (p.kind === 'can') { this.unite(taker); return; }
     const item = PICKUPS[p.kind];
     if (item.heal) taker.heal(taker.stats.hp * item.heal);
     if (item.meter) taker.gain(item.meter);
@@ -300,11 +306,23 @@ export class Match {
     this.emit('pickup', { who: taker, kind: p.kind, x: p.x, y: p.y });
   }
 
+  /** Let something fall from the sky. */
+  dropItem(kind, x = this.middle) {
+    this.pickup = { kind, x, y: 330, t: 0 };
+    if (kind === 'can') this.canFell = true;
+  }
+
+  /** Froth Bros Unite: the friend is whoever is not in this fight. */
+  unite(taker) {
+    this.froth = new Froth(taker, this.foe(taker), this.dice.pick(FIGHTERS.filter(id => this.fighters.every(f => f.id !== id))));
+    this.froth.begin(this);
+  }
+
   /* --------------------------------------------------------------- referee */
 
   #startRound() {
     this.round++;
-    Object.assign(this, { phase: 'intro', age: 0, stop: 0, slow: 0, cut: null, shots: [], pickup: null, left: this.seconds * 60, nextDrop: this.dice.int(420, 620) });
+    Object.assign(this, { phase: 'intro', age: 0, stop: 0, slow: 0, cut: null, shots: [], pickup: null, froth: null, left: this.seconds * 60, nextDrop: this.dice.int(420, 620) });
     this.fighters.forEach((f, i) => {
       f.reset(STAGE.w / 2 + (i ? 1 : -1) * STAGE.start, i ? -1 : 1);
       if (this.round === 1) f.enter('intro', 'intro');
@@ -328,7 +346,7 @@ export class Match {
       } else if (this.left <= 0) { this.emit('timeup'); this.#enterPhase('ko'); }
       else if (this.left <= 600 && this.left % 60 === 0) this.emit('tick', { left: this.left / 60 });
     } else if (this.phase === 'ko') {
-      const settled = f => f.state === 'free' || (f.ko && f.state === 'down');
+      const settled = f => f.state === 'free' || (f.ko && (f.state === 'down' || f.state === 'melted'));
       if (this.age > 46 && settled(a) && settled(b)) this.#judge();
     } else if (this.phase === 'after' && this.age > 176) {
       const over = a.wins >= WINS_NEEDED || b.wins >= WINS_NEEDED || this.round >= MAX_ROUNDS;

@@ -124,7 +124,7 @@ export class Brain {
   #watch(m, foe) {
     if (foe.move && (foe.move !== this.lastMove || foe.t < this.lastT)) this.serial++;
     this.lastMove = foe.move; this.lastT = foe.t;
-    this.memory.push({ state: foe.state, move: foe.touched ? null : foe.move, serial: this.serial, high: foe.airborne, vy: foe.vy, y: foe.y, x: foe.x });
+    this.memory.push({ state: foe.state, move: foe.touched ? null : foe.move, guard: foe.anim.startsWith('guard'), serial: this.serial, high: foe.airborne, vy: foe.vy, y: foe.y, x: foe.x });
     if (this.memory.length > this.skill.delay) this.memory.shift();
   }
 
@@ -174,6 +174,7 @@ export class Brain {
     const item = m.pickup;
     if (helpless && dist < 330) return dist > 110 ? (dist > 190 ? [...DO.dashIn] : [['in', 8]]) : [...DO[dice.pick(['jab', 'heavy', 'jab', 'lunge'])]];
     if (item && item.y < 90 && Math.abs(item.x - f.x) < Math.abs(item.x - foe.x) + 30 && dice.chance(0.4 + skill.wits / 2)) return [[item.x > f.x === foe.x > f.x ? 'in' : 'out', Math.min(34, Math.ceil(Math.abs(item.x - f.x) / 3))]];
+    if (seen?.guard && dist < 150 && dice.chance(skill.wits * 0.7)) return dist > 80 ? [['in', 8], ...DO.grab] : [...DO.grab]; // whoever hides behind a guard gets thrown
     if (FLOORED.has(foe.state)) { // nothing can hit them now: use the time
       if (f.meter >= METER.power && f.meter < 88 && !f.powered && dice.chance(0.35 + skill.wits * 0.4)) return [...DO.power];
       return dist > 185 ? [['in', dice.int(8, 18)]] : dist < 92 ? [['out', dice.int(6, 14)]] : [['', dice.int(4, 10)]];

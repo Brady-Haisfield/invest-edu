@@ -58,6 +58,9 @@ export const PICKUPS = {
 export const PICKUP_GAP = [640, 1000]; // ticks between drops
 export const PICKUP_LIFE = 620;
 
+/** The rare one: ends the round, so at most one falls in a match. `chance` = share of drops that are the can. */
+export const CAN = { name: 'FROTH BROS UNITE', chance: 0.13 };
+
 /** Small repeatable random generator, so a match replays the same from the same seed. */
 export class Dice {
   constructor(seed = 1) { this.s = seed >>> 0; }

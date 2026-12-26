@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { count, play, press, ready } from './helpers.js';
 import { noInput } from '../src/game/controls.js';
 import { Match } from '../src/game/match.js';
-import { Dice, FIGHTERS, METER, PICKUPS, STAGE } from '../src/game/rules.js';
+import { CAN, Dice, FIGHTERS, METER, PICKUPS, STAGE } from '../src/game/rules.js';
 
 test('holding away blocks', () => {
   const m = ready({ gap: 80 });
@@ -33,6 +33,30 @@ test('throws beat blocking, and can be broken', () => {
   for (const late of [3, 9]) { // before and just after being caught
     const m = ready({ gap: 60 }), events = play(m, 'punch+kick:2', `-:${late} punch+kick:2`, 60);
     assert.equal(count(events, 'clash'), 1, `pressed at ${late}`); assert.equal(m.fighters[1].hp, m.fighters[1].stats.hp);
+  }
+});
+
+test('the block button stops high and low, and holds its ground', () => {
+  const sweep = ready({ gap: 70 }), events = play(sweep, 'down:3 down+kick:2 -:20', 'block:30');
+  assert.equal(count(events, 'block'), 1); assert.equal(count(events, 'hit'), 0);
+  assert.equal(count(play(ready({ gap: 170 }), 'right+up:4 -:24 kick:2 -:20', 'block:60'), 'hit'), 0);
+  const still = ready({ gap: 300 }), { x } = still.fighters[0]; play(still, 'block+right:30');
+  assert.equal(still.fighters[0].x, x); assert.equal(still.fighters[0].anim, 'guard');
+});
+
+test('one hit button: combo, kick from further away, sweep, jump kick, and a throw against a guard', () => {
+  const first = (gap, keys, foe = '') => play(ready({ gap }), keys, foe).find(e => e.type === 'swing')?.move.anim;
+  assert.equal(count(play(ready({ gap: 74 }), 'hit:2 -:8 hit:2 -:12 hit:2 -:30'), 'hit'), 3);
+  assert.equal(first(74, 'hit:2 -:4'), 'jab'); assert.equal(first(130, 'hit:2 -:4'), 'kick'); assert.equal(first(74, 'down+hit:2 -:4'), 'sweep');
+  assert.equal(first(74, 'right+hit:2 -:4'), 'heavy'); assert.equal(first(160, 'right+hit:2 -:4'), 'lunge'); assert.equal(first(200, 'up+hit:3 -:14'), 'airkick');
+  const thrown = ready({ gap: 60 }); assert.equal(count(play(thrown, 'right+hit:2 -:60', 'block:62'), 'grab'), 1);
+  const free = ready({ gap: 60 }); assert.equal(count(play(free, 'right+hit:2 -:60', 'block:9 -:4 block:2 -:40'), 'clash'), 1);
+});
+
+test('one big button: power-up from half a bar, super at a full one', () => {
+  for (const [meter, type] of [[30, null], [60, 'power'], [100, 'super']]) {
+    const m = ready({ gap: 120 }); m.fighters[0].meter = meter; const events = play(m, 'big:2 -:4');
+    for (const t of ['power', 'super']) assert.equal(count(events, t), t === type ? 1 : 0, `${meter} ${t}`);
   }
 });
 
@@ -111,6 +135,36 @@ test('items drop during a round and vanish if nobody wants them', () => {
   assert.ok(drops >= 2); assert.ok(most > 500);
 });
 
+test('Froth Bros Unite: the third man melts the opponent and the round is over', () => {
+  for (const ids of [['max', 'jon'], ['jon', 'brady'], ['brady', 'brady']]) for (const [mine, theirs] of [[500, 560], [1030, 980], [90, 150], [300, 840]]) {
+    const m = ready({ ids }), [me, foe] = m.fighters; me.x = mine; foe.x = theirs; foe.y = 80; foe.enter('flying', 'launch');
+    m.pickup = { kind: 'can', x: mine, y: 0, t: 0 }; const { left } = m;
+    const events = play(m, '-:480', 'special:2 -:3 punch:2'), who = `${ids} ${mine}`;
+    for (const type of ['froth', 'call', 'swoop', 'pour', 'melted', 'ko', 'winner']) assert.equal(count(events, type), 1, `${who} ${type}`);
+    assert.ok(!ids.includes(events.find(e => e.type === 'froth').friend.id), who);
+    assert.ok(Math.abs(me.x - foe.x) > 200, who); assert.equal(foe.hp, 0); assert.deepEqual([me.wins, foe.wins], [1, 0]); assert.ok(left - m.left < 5, 'the clock stands still');
+    while (m.phase !== 'fight') m.step([noInput(), noInput()]);
+    assert.equal(m.froth, null); assert.equal(foe.hp, foe.stats.hp);
+  }
+});
+
+test('in practice the melted one comes back', () => {
+  const m = ready({ practice: true }); m.dropItem('can', m.fighters[0].x);
+  assert.equal(count(play(m, '-:900'), 'melted'), 1);
+  assert.equal(m.froth, null); assert.ok(m.live); assert.ok(m.fighters.every(f => f.alive && f.state === 'free' && !f.ko));
+});
+
+test('the can is rare: never two in a match, and not in every match', () => {
+  const idle = [noInput(), noInput()], cans = [];
+  for (let seed = 1; seed <= 60; seed++) {
+    const m = new Match({ ids: ['max', 'jon'], seed, seconds: 60 }); let n = 0;
+    for (let i = 0; i < 9000; i++) { for (const e of m.step(idle)) if (e.type === 'drop' && e.kind === 'can') n++; m.fighters.forEach((f, k) => { f.x = k ? 1030 : 490; }); if (m.pickup) m.pickup.x = 700; }
+    cans.push(n);
+  }
+  const some = cans.filter(Boolean).length;
+  assert.ok(Math.max(...cans) === 1, 'never two'); assert.ok(some > 15 && some < 57, `${some} of 60`); assert.ok(CAN.chance < 0.2);
+});
+
 test('practice never ends and nobody runs dry', () => {
   const m = ready({ gap: 80, practice: true });
   for (let i = 0; i < 60; i++) play(m, 'punch:2 -:20 special:2 -:80');
@@ -123,7 +177,7 @@ test('the same seed and the same buttons give the same fight', () => {
 });
 
 test('mashing every button never breaks anything', () => {
-  const keys = ['left', 'right', 'up', 'down', 'punch', 'kick', 'special', 'super', 'power'];
+  const keys = ['left', 'right', 'up', 'down', 'block', 'hit', 'big', 'punch', 'kick', 'special', 'super', 'power'];
   for (let seed = 1; seed <= 18; seed++) {
     const ids = [FIGHTERS[seed % 3], FIGHTERS[(seed / 3 | 0) % 3]], m = new Match({ ids, seed, seconds: 30 }), d = new Dice(seed);
     let held = [noInput(), noInput()], still = 0, last = '';

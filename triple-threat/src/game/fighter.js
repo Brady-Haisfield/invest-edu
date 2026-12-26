@@ -78,12 +78,15 @@ export class Fighter {
     this.seen = i;
   }
 
-  get timeline() { return sheet(this.id, this.power > 0)[this.anim]; }
+  get timeline() { return this.sheetOf(this.anim); }
   get index() { return drawingAt(this.timeline, this.at, this.span); }
   get frame() { return this.timeline.frames[this.index]; }
   get finished() { return this.at >= (this.span || this.timeline.len); }
   /** True on the tick a move lets go of something. */
   get releases() { return this.fresh && this.frame.go; }
+
+  /** Any animation of the look he has right now, playing or not. */
+  sheetOf(anim) { return sheet(this.id, this.power > 0)[anim]; }
 
   /** Back to standing around, ready for the next command. */
   relax() { this.move = null; this.enter('free'); this.show(this.controls.now.down ? 'crouch' : 'idle'); }
@@ -139,8 +142,8 @@ export class Fighter {
   get racing() { return this.id === 'max' && this.powered; }
   get damage() { return (this.racing ? RACE.damage : 1) * (this.buffs.glove > 0 ? 1.3 : 1); }
   get speed() { return (this.racing ? RACE.speed : 1) * (this.buffs.kicks > 0 ? 1.28 : 1); }
-  /** Holding away from the opponent. */
-  retreats(foe) { return this.controls.dir !== 0 && this.controls.dir === (this.x < foe.x ? -1 : 1); }
+  /** Trying to block: with the button, or by holding away from the opponent. */
+  guards(foe) { return this.controls.now.block || (this.controls.dir !== 0 && this.controls.dir === (this.x < foe.x ? -1 : 1)); }
 
   gain(amount) { this.meter = Math.max(0, Math.min(METER.max, this.meter + amount)); }
   heal(amount) { this.hp = Math.min(this.stats.hp, this.hp + amount); }

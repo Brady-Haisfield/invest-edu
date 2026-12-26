@@ -36,3 +36,36 @@ export function drawCutIn(ctx, { who, t, length }, portrait, gentle = false) {
   if (t < 5) { ctx.globalAlpha = (1 - t / 5) * (gentle ? 0.15 : 0.8); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 360); }
   ctx.restore();
 }
+
+/** Froth Bros Unite: two friends, one band of stout with a head of foam. @param {ImageBitmap[]} portraits  who drinks, who flies in */
+export function drawFrothCutIn(ctx, { t, length }, portraits, gentle = false) {
+  const into = ease(t / 9), out = ease((t - length + 7) / 7), tall = 88 * into * (1 - out), top = 180 - tall, end = 180 + tall;
+  ctx.save();
+  ctx.globalAlpha = 0.76 * into * (1 - out); ctx.fillStyle = '#05020a'; ctx.fillRect(0, 0, 640, 360);
+  ctx.globalAlpha = 1;
+  if (tall > 0.5) {
+    ctx.fillStyle = '#d9aa4c'; ctx.fillRect(-10, top - 4, 660, tall * 2 + 8);
+    const stout = ctx.createLinearGradient(0, top, 0, end); stout.addColorStop(0, '#6b2a12'); stout.addColorStop(0.3, '#2c1109'); stout.addColorStop(1, '#0e0504');
+    ctx.fillStyle = stout; ctx.fillRect(-10, top, 660, tall * 2);
+    ctx.save(); ctx.beginPath(); ctx.rect(-10, top, 660, tall * 2); ctx.clip();
+    for (let i = 0; i < 60; i++) { // bubbles on their way up
+      const x = stripe(i) * 660 - 10, up = (stripe(i + 40) + t * (0.008 + stripe(i + 9) * 0.014)) % 1, r = 1 + stripe(i + 70) * 3.4;
+      ctx.globalAlpha = 0.18 + stripe(i + 5) * 0.35; ctx.fillStyle = '#e8c890'; ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.1 + i) * 3, end - up * tall * 2, r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = i % 3 ? '#f3e3c0' : '#fffaf0'; ctx.beginPath(); ctx.arc(i * 17 - 8, top + 2 + Math.sin(i * 2.1 + t * 0.09) * 3, (11 + stripe(i) * 8) * into * (1 - out), 0, 7); ctx.fill(); }
+    portraits.forEach((portrait, i) => {
+      if (!portrait) return;
+      const h = 236, w = h * portrait.width / portrait.height, late = ease((t - i * 9) / 10);
+      ctx.save(); ctx.beginPath(); ctx.rect(-10, 0, 660, end); ctx.clip();
+      if (i) { ctx.translate(640, 0); ctx.scale(-1, 1); }
+      ctx.globalAlpha = Math.min(1, late * 1.6) * (1 - out); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(portrait, 104 - (1 - late) * 240 + t * 0.12 - w / 2, 180 - h * 0.41, w, h); ctx.restore();
+    });
+    ['FROTH BROS', 'UNITE!'].forEach((line, i) => {
+      const k = ease((t - 12 - i * 16) / 8);
+      if (k > 0) lettering(ctx, line, 320, 162 + i * 60, { size: i ? 68 : 50, fill: ['#fffdf4', '#f3e3c0', '#d9aa4c'], edge: INK, width: 11, align: 'center', lean: 0.16, alpha: k * (1 - out), grow: 1 + (1 - k) * 1.4 });
+    });
+  }
+  if (t < 5) { ctx.globalAlpha = (1 - t / 5) * (gentle ? 0.15 : 0.8); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 360); }
+  ctx.restore();
+}

@@ -37,16 +37,21 @@ export class Art {
     return this.stages.get(id);
   }
 
-  /** The drawings of both fighters, normal and powered up; the most used ones are already open when this resolves. */
+  /**
+   * The drawings of both fighters, normal and powered up, and of whoever could fly in to help one of them.
+   * The most used ones are already open when this resolves.
+   * @returns {Promise<{forms:{base:object, power:object}[], friends:Record<string, object>}>}
+   */
   async fighters(ids) {
     const looks = await Promise.all(ids.map(async (id, i) => {
       const alt = i === 1 && ids[0] === ids[1], [base, power] = await Promise.all([this.drawings.form(id, alt), this.drawings.form(`${id}+`, alt)]);
       return { base, power };
     }));
-    this.drawings.keepOnly(looks.flatMap(l => [l.base, l.power]));
+    const friends = Object.fromEntries(await Promise.all(FIGHTERS.filter(id => !ids.includes(id)).map(async id => [id, await this.drawings.form(id)])));
+    this.drawings.keepOnly([...looks.flatMap(l => [l.base, l.power]), ...Object.values(friends)]);
     for (const { base } of looks) base.warm();
     await this.drawings.settled();
-    return looks;
+    return { forms: looks, friends };
   }
 }
 

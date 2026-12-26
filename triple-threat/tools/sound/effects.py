@@ -91,7 +91,18 @@ def boom(long=1.4, top=95, bottom=27, ring=.42): n = size(long); return drive(to
 def sparkle(notes, gap, ring=.16, long=.5): return layers(*[(i * gap, bell(f, size(long), GLASSY, ring) * .5) for i, f in enumerate(notes)])
 
 
+def bubbles(long, count, low_, high_, ring=.03):
+    """Air rising through something thick: each bubble is a short tone sliding upward."""
+    parts = [(RNG.uniform(0, long), tone(np.linspace(f, f * RNG.uniform(1.3, 1.9), size(ring * 3)), size(ring * 3)) * fade(size(ring * 3), ring) * shape(size(ring * 3), (0, 0), (.004, 1)) * RNG.uniform(.3, 1)) for f in RNG.uniform(low_, high_, count)]
+    return layers((0, np.zeros(size(long + ring * 4))), *parts)
+
+
 EFFECTS = {
+    # Froth Bros Unite
+    'canOpen': lambda: echo(layers((0, click() * 1.4), (0, bell(2100, size(.2), PLATE, .03) * .5), (.05, smack(1200, 7000, .02) * 3), (.06, band(n_(.75), 3200, 12000) * shape(size(.75), (0, 0), (.02, 1), (.2, .5), (.75, 0)) * 1.6), (.15, crackle(.6, 260, 2500, 11000) * .3)), SMALL, .12),
+    'gulp': lambda: echo(layers((0, tone(shape(size(.16), (0, 210), (.05, 130), (.16, 420)), size(.16)) * shape(size(.16), (0, 0), (.02, 1), (.09, .8), (.16, 0))), (.02, band(n_(.12), 300, 1400) * shape(size(.12), (0, 0), (.03, 1), (.12, 0)) * .7), (.1, bubbles(.08, 3, 500, 900, .012) * .5)), SMALL, .1),
+    'pour': lambda: echo(layers((0, sweep(n_(2.0), shape(size(2.0), (0, 900), (.4, 1700), (2.0, 700)), .8) * shape(size(2.0), (0, 0), (.12, 1), (1.6, .85), (2.0, 0)) * 1.7), (0, bubbles(1.8, 70, 320, 1500, .02) * .9), (.05, band(n_(1.8), 3500, 11000) * shape(size(1.8), (0, 0), (.2, .5), (1.8, 0)) * .5)), SMALL, .16),
+    'melt': lambda: echo(drive(layers((0, tone(glide(size(1.5), 330, 62, .55) * (1 + .05 * np.sin(clock(size(1.5)) * 41)), size(1.5)) * shape(size(1.5), (0, 0), (.08, .8), (1.1, .6), (1.5, 0)) * .7), (0, bubbles(1.45, 44, 130, 620, .035) * 1.1), (0, low(noise(size(1.5), RNG), 500) * shape(size(1.5), (0, 0), (.3, 1), (1.5, 0)) * 1.3)), 1.4), SMALL, .14),
     # blows
     'punch1': lambda: blow(190, 58, .07, 900, 3600, .024),
     'punch2': lambda: blow(165, 52, .08, 750, 3100, .027),
@@ -161,6 +172,7 @@ EFFECTS = {
 }
 # How loud each one feels (dB), so that a footstep is never as loud as thunder.
 LOUD = {
+    'canOpen': -14, 'gulp': -13, 'pour': -15, 'melt': -13,
     'punch1': -13, 'punch2': -13, 'punch3': -13, 'kick1': -12, 'kick2': -12, 'heavy1': -9.5, 'heavy2': -9.5, 'thud': -16, 'slap': -11, 'clang': -13, 'hook': -13, 'chime': -14, 'zap': -12,
     'swish': -23, 'swishBig': -19, 'throw': -19, 'charge': -17, 'bike': -17, 'lift': -18, 'dash': -22, 'jump': -25, 'step': -25, 'fall': -14, 'grab': -18, 'whip': -16, 'cast': -18, 'reel': -20,
     'block': -15, 'glass': -13, 'rubble': -20, 'spark': -18, 'charge2': -21, 'thunder': -11, 'thunderBig': -7.5, 'wave': -15, 'choir': -15, 'choirBig': -13, 'rise': -16, 'pillar': -14,

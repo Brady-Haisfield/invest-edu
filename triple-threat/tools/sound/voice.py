@@ -13,10 +13,10 @@ LINES = {
     'title': 'Triple Threat!', 'choose': 'Choose your fighter!', 'max': 'Max!', 'brady': 'Brady!', 'jon': 'John!',
     'round1': 'Round one', 'round2': 'Round two', 'round3': 'Round three', 'round4': 'Round four', 'round5': 'Round five', 'finalRound': 'Final round!', 'fight': 'Fight!',
     'raceMode': 'Race mode!', 'godMode': 'God mode!', 'heavyLine': 'Heavy line!', 'swimBikeRun': 'Swim! Bike! Run!', 'judgmentDay': 'Judgment day!', 'catchOfTheDay': 'Catch of the day!',
-    'bowDown': 'Bow down!', 'ko': 'K. O.!', 'doubleKo': 'Double K. O.!', 'timeUp': 'Time up!', 'perfect': 'Perfect!', 'draw': 'Draw!',
+    'frothBros': 'Froth Broze. Unite!', 'bowDown': 'Bow down!', 'ko': 'K. O.!', 'doubleKo': 'Double K. O.!', 'timeUp': 'Time up!', 'perfect': 'Perfect!', 'draw': 'Draw!',
     'maxWins': 'Max wins!', 'bradyWins': 'Brady wins!', 'jonWins': 'John wins!',
 }
-SLOW = {'fight': .86, 'ko': .84, 'title': .88, 'judgmentDay': .87, 'perfect': .88}   # how far the voice is pulled down
+SLOW = {'fight': .86, 'ko': .84, 'title': .88, 'judgmentDay': .87, 'perfect': .88, 'frothBros': .87}   # how far the voice is pulled down
 ROOM = room(.8, np.random.default_rng(5), 4200, early=.03)
 
 

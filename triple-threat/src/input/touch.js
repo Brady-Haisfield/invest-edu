@@ -1,7 +1,5 @@
 /** Buttons on the screen, for phones and tablets. Shown only once a finger touches the game. */
-const BUTTONS = [
-  ['punch', 'PUNCH'], ['kick', 'KICK'], ['special', 'SPECIAL'], ['throw', 'THROW'], ['power', 'POWER'], ['super', 'SUPER'],
-];
+const BUTTONS = [['special', 'POWER'], ['big', 'BIG POWER'], ['block', 'BLOCK'], ['hit', 'HIT']];
 const DEAD = 12, REACH = 46; // how far a thumb must slide before it counts; how far the knob follows
 
 export class TouchPad {
@@ -11,13 +9,13 @@ export class TouchPad {
     root.innerHTML = `<div class="stick"><i></i></div><div class="buttons">${BUTTONS.map(([id, text]) => `<button type="button" tabindex="-1" class="${id}">${text}</button>`).join('')}</div><button type="button" tabindex="-1" class="pause" aria-label="Pause">II</button>`;
     this.knob = root.querySelector('.stick i');
     this.#stick(root.querySelector('.stick'));
-    for (const [id] of BUTTONS) this.#button(root.querySelector(`.${id}`), id === 'throw' ? ['punch', 'kick'] : [id]);
+    for (const [id] of BUTTONS) this.#button(root.querySelector(`.${id}`), id);
     root.querySelector('.pause').addEventListener('pointerdown', e => { e.preventDefault(); this.pause = true; });
     root.addEventListener('contextmenu', e => e.preventDefault());
   }
 
-  #button(node, names) {
-    const set = on => { for (const n of names) this.held[n] = on; node.classList.toggle('on', on); };
+  #button(node, name) {
+    const set = on => { this.held[name] = on; node.classList.toggle('on', on); };
     node.addEventListener('pointerdown', e => { e.preventDefault(); node.setPointerCapture(e.pointerId); set(true); });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) node.addEventListener(type, () => set(false));
   }
@@ -45,9 +43,12 @@ export class TouchPad {
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(type, stop);
   }
 
-  /** Light up the buttons that are ready to use. */
-  show(visible, { power = false, special = true, ultra = false } = {}) {
+  /** @param {{big?:string|null}} [o]  what the big button would do right now; it lights up when there is something */
+  show(visible, { big = null } = {}) {
     if (this.root.hidden === visible) { this.root.hidden = !visible; if (!visible) this.held = {}; }
-    for (const [name, on] of [['power', power], ['super', ultra], ['special', special]]) this.root.querySelector(`.${name}`).classList.toggle('ready', on);
+    if (this.big === big) return;
+    this.big = big;
+    const node = this.root.querySelector('.big');
+    node.classList.toggle('ready', !!big); node.classList.toggle('full', big === 'SUPER'); node.textContent = big ?? 'BIG POWER';
   }
 }

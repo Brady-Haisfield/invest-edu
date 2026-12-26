@@ -8,14 +8,14 @@ import { backdrop, bust, heading, hint, keycap, panel, themed } from '../ui/pain
 
 const PAGES = ['KEYS', 'BASICS', ...FIGHTERS];
 const BASICS = [
-  ['BLOCK', 'Hold away from your opponent. Crouch to block sweeps, stand to block jump attacks.'],
-  ['DASH', 'Tap left or right twice, quickly.'],
-  ['THROW', 'Press punch and kick together, up close. It beats blocking.'],
-  ['COMBO', 'Keep tapping punch, then finish with a special move before they recover.'],
-  ['POWER', 'Your bar fills as you land hits and take them. Half a bar: power-up. A full bar: super move.'],
-  ['ITEMS', 'Things drop in during a round. Walk into them first for health, power, speed or a shield.'],
+  ['HIT', 'Keep tapping for a combo, then press power to finish it. Jump, crouch or lean in for other hits.'],
+  ['BLOCK', 'Hold it to stop punches, kicks and most powers. Grabbed? Tap it quickly to break free.'],
+  ['THROW', 'Opponent hiding behind a block? Go up close, hold toward them and hit.'],
+  ['BIG POWER', 'Your bar fills as you fight. Half a bar: power-up. A full bar: super move.'],
+  ['ITEMS', 'Walk into what drops for health, power, damage, speed or a shield. Tap left or right twice to dash.'],
+  ['THE CAN', 'Rare! Drink it and your friend flies in, pours his over them, and the round is yours.'],
 ];
-const ROWS = [['left', 'MOVE LEFT'], ['right', 'MOVE RIGHT'], ['up', 'JUMP'], ['down', 'CROUCH'], ['punch', 'PUNCH'], ['kick', 'KICK'], ['special', 'SPECIAL MOVE'], ['power', 'POWER-UP'], ['super', 'SUPER MOVE']];
+const ACTIONS = [['block', 'BLOCK', 'HOLD IT'], ['hit', 'HIT', 'KEEP TAPPING FOR A COMBO'], ['special', 'POWER', 'ADD AN ARROW FOR OTHER POWERS'], ['big', 'BIG POWER', 'WHEN YOUR BAR GLOWS']];
 const tabX = i => 98 + i * 92;
 
 export class Guide {
@@ -54,16 +54,28 @@ export class Guide {
   }
 
   #keys(ctx) {
-    for (const p of [0, 1]) {
-      const x = 46 + p * 284;
-      panel(ctx, x - 14, 80, 262, 238, { lean: 0.03 });
-      lettering(ctx, `PLAYER ${p + 1}`, x + 6, 97, { size: 19, fill: p ? '#8fb2ff' : '#ff9a7a', lean: 0.12 });
-      ROWS.forEach(([key, text], i) => { const y = 121 + i * 22; keycap(ctx, CAPS[p][key], x + 24, y, { align: 'center', h: 16.5 }); label(ctx, text, x + 48, y + 0.4, { size: 13.5, fill: i > 5 ? '#ffd98a' : '#fff6e0', space: 0.5 }); });
-      if (!p) continue;
-      label(ctx, 'OR ON THE NUMBER PAD', x + 132, 190, { size: 9.5, fill: 'rgba(255, 246, 224, .65)' });
-      ['1', '2', '3', '4', '5'].forEach((k, i) => keycap(ctx, k, x + 168, 209 + i * 22, { align: 'center', h: 16.5, tone: '#e3dcd0' }));
-    }
-    label(ctx, 'PLAYING ALONE? BOTH SETS OF KEYS WORK. CONTROLLERS WORK TOO.', 320, 332, { size: 10.5, fill: '#ffd98a', align: 'center', space: 0.5 });
+    const easy = CAPS.solo;
+    panel(ctx, 32, 76, 336, 258, { lean: 0.03 });
+    lettering(ctx, 'ONE PLAYER', 54, 97, { size: 21, fill: '#ff9a7a', lean: 0.12 });
+    for (const [key, x, y] of [['up', 90, 124], ['left', 64, 148], ['down', 90, 148], ['right', 116, 148]]) keycap(ctx, easy[key], x, y, { align: 'center', h: 21 });
+    label(ctx, 'MOVE, JUMP, CROUCH', 146, 137, { size: 17, fill: '#fff6e0', space: 0.5 });
+    ACTIONS.forEach(([key, name, note], i) => {
+      const y = 189 + i * 39;
+      keycap(ctx, easy[key], 90, y, { align: 'center', h: 25 });
+      lettering(ctx, name, 146, y - 5, { size: 19, fill: i > 1 ? ['#fffbe6', '#ffc93a'] : '#ffffff', lean: 0.12 });
+      label(ctx, note, 147, y + 11, { size: 11, fill: 'rgba(255, 246, 224, .8)', space: 0.5 });
+    });
+
+    panel(ctx, 382, 76, 238, 258, { lean: 0.03 });
+    lettering(ctx, 'TWO PLAYERS', 402, 97, { size: 21, fill: '#8fb2ff', lean: 0.12 });
+    label(ctx, 'PLAYER 1', 492, 122, { size: 10.5, fill: '#ff9a7a', align: 'center', weight: 800, space: 0.5 });
+    label(ctx, 'PLAYER 2', 564, 122, { size: 10.5, fill: '#8fb2ff', align: 'center', weight: 800, space: 0.5 });
+    const line = (name, y, caps) => { label(ctx, name, 400, y, { size: 13, fill: '#fff6e0', space: 0.4 }); caps.forEach((cap, p) => keycap(ctx, cap, 492 + p * 72, y, { align: 'center', h: 16.5 })); };
+    line('MOVE', 145, ['W A S D', '↑ ← ↓ →']);
+    ACTIONS.forEach(([key, name], i) => line(name, 173 + i * 28, CAPS.duel.map(c => c[key])));
+    label(ctx, 'PLAYER 2 CAN ALSO USE', 501, 287, { size: 10.5, fill: 'rgba(255, 246, 224, .7)', align: 'center', space: 0.4 });
+    label(ctx, '0  1  2  3  ON THE NUMBER PAD.', 501, 301, { size: 10.5, fill: 'rgba(255, 246, 224, .7)', align: 'center', space: 0.4 });
+    label(ctx, 'CONTROLLERS WORK TOO.', 501, 315, { size: 10.5, fill: 'rgba(255, 246, 224, .7)', align: 'center', space: 0.4 });
   }
 
   #basics(ctx) {
@@ -71,12 +83,12 @@ export class Guide {
     BASICS.forEach(([name, text], i) => {
       const y = 102 + i * 40;
       lettering(ctx, name, 84, y, { size: 18, fill: ['#fffbe6', '#ffc93a'], lean: 0.12 });
-      wrap(ctx, text, 380, 14).forEach((line, k, all) => label(ctx, line, 176, y + (k - (all.length - 1) / 2) * 15, { size: 14, fill: '#fff6e0' }));
+      wrap(ctx, text, 366, 14).forEach((line, k, all) => label(ctx, line, 190, y + (k - (all.length - 1) / 2) * 15, { size: 14, fill: '#fff6e0' }));
     });
   }
 
   #moves(ctx, id) {
-    const { name, title, moves, power, super: ultra } = ROSTER[id], theme = THEME[id], art = this.app.art.busts[id], cap = CAPS[0];
+    const { name, title, moves, power, super: ultra } = ROSTER[id], theme = THEME[id], art = this.app.art.busts[id], cap = CAPS.solo;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 66, 250, 294); ctx.clip(); if (art) bust(ctx, art, 104, 154, 2.0); ctx.restore();
     const floor = ctx.createLinearGradient(0, 260, 0, 360); floor.addColorStop(0, 'rgba(12, 4, 12, 0)'); floor.addColorStop(1, 'rgba(12, 4, 12, .9)'); ctx.fillStyle = floor; ctx.fillRect(0, 250, 640, 110);
     lettering(ctx, name, 24, 306, { size: 42, fill: ['#ffffff', theme.light, theme.main], edge: INK, width: 8, lean: 0.14 });
@@ -84,7 +96,7 @@ export class Guide {
     panel(ctx, 212, 76, 404, 258, { lean: 0.03 });
     const special = cap.special, rows = [
       [[special], MOVES[moves.neutral]], [['→', '+', special], MOVES[moves.forward]], [['↑', '/', '↓', '+', special], MOVES[moves.updown]],
-      [[cap.power], { ...power, tag: 'HALF A BAR' }], [[cap.super], { ...ultra, tag: 'FULL BAR' }],
+      [[cap.big], { ...power, tag: 'HALF A BAR' }], [[cap.big], { ...ultra, tag: 'FULL BAR' }],
     ];
     rows.forEach(([keys, move], i) => {
       const y = 100 + i * 48; let x = 230;

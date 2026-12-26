@@ -12,7 +12,7 @@ export function optionsList(app, close, place) {
     level('music', 'HOW LOUD THE MUSIC IS'), level('sounds', 'HOW LOUD HITS AND VOICES ARE'),
     flag('shake', 'SCREEN SHAKE', 'THE PICTURE JUMPS ON BIG HITS'),
     flag('flashes', 'BRIGHT FLASHES', 'SWITCH OFF IF FLASHING LIGHTS BOTHER YOU'),
-    flag('items', 'ITEMS', 'POWER-UPS DROP IN DURING A ROUND'),
+    flag('items', 'ITEMS', 'POWER-UPS, AND NOW AND THEN THE CAN'),
     { text: 'ROUND TIME', note: 'SECONDS FOR EACH ROUND', value: () => String(options.seconds), turn: dir => options.set('seconds', ROUND_TIMES[(ROUND_TIMES.indexOf(options.seconds) + dir + ROUND_TIMES.length) % ROUND_TIMES.length]) },
   ];
   if (document.fullscreenEnabled) items.push({ text: 'FULL SCREEN', note: 'FILL THE WHOLE SCREEN', value: () => onOff(document.fullscreenElement), turn: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { /* not allowed here */ }); } });

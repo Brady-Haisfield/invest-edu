@@ -68,6 +68,14 @@ const BODY = {
   bow: loop([K('worship', 8, { tw: 1, tt: 3 }), K('bow', 13, { tw: 2, tt: 3 }), K('worship', 0, { tw: 1, tt: 3 })]),
   bowOut: [K('kneel', 5, { tw: 1 }), K('stance', 2, { tw: 2 })],
   slump: [K('slump', 60, { tw: 3, tt: 4 })],
+  drink: [K('can', 9, { tw: 2 }), K('gulp', 9, { tw: 3 }), K(pose({ hd: [-1, 0, -32], na: [12, 17], prop: { type: 'can', ang: 222 } }, lookupPose('', 'gulp')), 9), K('gulp', 9), K(pose({ hd: [-1, 0, -32], na: [12, 17], prop: { type: 'can', ang: 222 } }, lookupPose('', 'gulp')), 9), K('call', 200, { tw: 3, go: true })],
+};
+
+/** Froth Bros Unite, for whoever flies in to help; he comes as he is, without a power-up. */
+const HELPER = {
+  swoop: loop([K('swoop', 5), K(pose({ p: [-6, 76], fa: [58, 24], nl: [-84, 44, -80], fl: [-72, 48, -76] }, lookupPose('', 'swoop')), 5)]),
+  pour: [K('pour', 60, { tw: 4 })],
+  cheers: [K('cheers', 60, { tw: 4, tt: 3 })],
 };
 
 const MOVES = {
@@ -127,7 +135,7 @@ const smooth = k => k * k * (3 - 2 * k);
  * @returns {Record<string, {loop:boolean, fit:boolean, frames:{ps:object, t:number, hit:boolean, go:boolean}[]}>}
  */
 export function buildAnims(id, variant = 'base') {
-  const table = { ...BODY, ...MOVES[id], ...(id === 'brady' && variant === 'power' ? GOD : {}) };
+  const table = { ...BODY, ...MOVES[id], ...(variant === 'base' ? HELPER : {}), ...(id === 'brady' && variant === 'power' ? GOD : {}) };
   const out = {};
   for (const [name, def] of Object.entries(table)) {
     const keys = typeof def === 'function' ? def(id) : def;
@@ -153,7 +161,7 @@ const resolve = (id, p) => lookupPose(id, p);
 function startPose(id, name) {
   const from = {
     low: 'crouch', sweep: 'crouch', guardLow: 'crouch', guardLowHit: 'crouch', getup: 'lying', bowOut: 'bow', flySlam: 'fly1',
-    airpunch: 'peak', airkick: 'peak', yank: 'reel1', rushEnd: 'stance', finish: 'kickoff', launch: 'knockback', toss: 'grab',
+    airpunch: 'peak', airkick: 'peak', pour: 'swoop', cheers: 'pour', yank: 'reel1', rushEnd: 'stance', finish: 'kickoff', launch: 'knockback', toss: 'grab',
   }[name] || 'stance';
   return lookupPose(id, from);
 }

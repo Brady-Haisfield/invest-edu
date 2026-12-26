@@ -15,7 +15,7 @@ import { Title } from '../../src/screens/title.js';
 import { Versus } from '../../src/screens/versus.js';
 import { FIGHTS, players } from './fights.js';
 
-const SCENES = ['max', 'brady', 'jon'];
+const SCENES = ['max', 'brady', 'jon', 'froth'];
 const CAPTION = { x: 320, y: 340, life: 84 };
 
 /** Writes down what would have been played. */
@@ -36,7 +36,7 @@ export class Show {
     const { art } = game, ready = {};
     art.drawings.keepOnly = () => {}; // several fights in a row share the drawings
     await art.rest();
-    for (const name of SCENES) { const { ids, stage } = FIGHTS[name]; ready[name] = { forms: await art.fighters(ids), stage: await art.stage(stage) }; }
+    for (const name of SCENES) { const { ids, stage } = FIGHTS[name]; ready[name] = { ...await art.fighters(ids), stage: await art.stage(stage) }; }
     return new Show(game, ready);
   }
 
@@ -140,7 +140,7 @@ export class Show {
     this.clock = match.clock;
     for (const e of match.events) {
       if (e.type === 'special') this.caption = { text: e.move.name, who: e.who, t: 0 };
-      if (e.type === 'super' || e.type === 'ko') this.caption = null;
+      if (e.type === 'super' || e.type === 'froth' || e.type === 'ko') this.caption = null;
     }
   }
 

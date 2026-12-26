@@ -1,9 +1,10 @@
 /** Puts a match on the canvas: camera, stage, fighters, everything flying around, in the right order. */
 import { STAGE } from '../game/rules.js';
-import { drawCutIn } from './cutin.js';
+import { drawCutIn, drawFrothCutIn } from './cutin.js';
 import { Effects } from './effects.js';
 import { Figure } from './figure.js';
-import { REACTIONS, smoulder } from './reactions.js';
+import { drawPuddle, drawStream, frothNow } from './froth.js';
+import { REACTIONS, smoulder, splatter } from './reactions.js';
 import { GROUND } from './stage.js';
 import { vignette } from './textures.js';
 
@@ -13,10 +14,10 @@ const approach = (now, goal, share) => now + (goal - now) * share;
 export class Arena {
   /**
    * @param {import('../game/match.js').Match} match
-   * @param {{stage:import('./stage.js').Stage, things:import('./things.js').Things, forms:{base:object, power:object}[], roars:Record<string, ImageBitmap>, seed?:number}} o  roars: portraits for super moves
+   * @param {{stage:import('./stage.js').Stage, things:import('./things.js').Things, forms:{base:object, power:object}[], friends:Record<string, object>, roars:Record<string, ImageBitmap>, seed?:number}} o  friends: drawings of whoever may fly in to help, roars: portraits for super moves
    */
-  constructor(match, { stage, things, forms, roars, seed }) {
-    Object.assign(this, { match, stage, things, roars, t: 0, age: -1, cam: match.middle, zoom: 1, focus: [320, 200], front: 0 });
+  constructor(match, { stage, things, forms, friends, roars, seed }) {
+    Object.assign(this, { match, stage, things, friends, helper: null, roars, t: 0, age: -1, cam: match.middle, zoom: 1, focus: [320, 200], front: 0 });
     this.fx = new Effects(seed);
     this.figures = match.fighters.map((f, i) => new Figure(f, forms[i]));
   }
@@ -31,8 +32,10 @@ export class Arena {
     for (const e of events) {
       if (['swing', 'special', 'super'].includes(e.type)) this.front = e.who.side;
       else if (e.type === 'hit') this.front = 1 - e.to.side;
+      if (e.type === 'drop' && e.kind === 'can') for (const form of Object.values(this.friends)) form.fetch('swoop', 'pour', 'cheers');
       REACTIONS[e.type]?.(fx, e, scene);
     }
+    this.#unite(moved);
     if (m.cut) return;
     if (!slowed) fx.update();
     stage.update();
@@ -43,6 +46,19 @@ export class Arena {
     }
     if (!m.shots.some(s => s.type === 'smite') && !m.fighters.some(f => f.state === 'judge')) fx.skyGoal = 0;
     this.#follow();
+  }
+
+  /** Froth Bros Unite: bring in the friend and soak the one below him. */
+  #unite(moved) {
+    const { froth } = this.match;
+    if (!froth) { this.helper = null; for (const g of this.figures) g.soak = null; return; }
+    const { friend, to } = froth;
+    if (this.helper?.f !== friend) { const base = this.friends[friend.id]; base.fetch('swoop', 'pour', 'cheers'); this.helper = new Figure(friend, { base, power: base }); }
+    if (this.match.cut) return;
+    this.froth = frothNow(froth);
+    this.figure(to).soak = this.froth;
+    if (friend.x > -900) this.helper.update(moved);
+    if (this.froth.pouring && moved) splatter(this.fx, to, froth.melt);
   }
 
   #follow() {
@@ -65,7 +81,8 @@ export class Arena {
 
     stage.light = 1 - Math.min(1, fx.sky * 1.15);
     stage.drawBack(ctx, cam);
-    world(() => { for (const g of this.figures) g.drawFloor(ctx, stage.plan); });
+    const { helper } = this, froth = helper && !m.cut && this.froth, here = helper && helper.f.x > -900;
+    world(() => { for (const g of here ? [...this.figures, helper] : this.figures) g.drawFloor(ctx, stage.plan); if (froth) drawPuddle(ctx, froth.to.x, froth.puddle, t); });
     stage.drawSet(ctx, cam);
     if (fx.sky > 0.01) this.#night(ctx, fx.sky);
     world(() => {
@@ -73,6 +90,11 @@ export class Arena {
       things.drawBehind(ctx, m.shots, t);
       fx.draw(ctx, 'back', cam);
       for (const g of [back, front]) g.draw(ctx, { shake: this.#shiver(g.f) });
+      if (here) {
+        const { to } = froth, top = to.frame.tips.hd[1] + 14;
+        if (froth.pouring) drawStream(ctx, helper.f.point('lip'), [to.x + to.frame.tips.hd[0] * to.face * (1 - froth.melt), Math.max(4, top * (1 - froth.melt ** 2 * (3 - 2 * froth.melt) * 0.97))], { strength: froth.strength, t });
+        helper.draw(ctx);
+      }
       things.draw(ctx, m.shots, t);
       fx.draw(ctx, 'front', cam);
     });
@@ -80,7 +102,9 @@ export class Arena {
     ctx.drawImage(vignette(), -10, -6, 660, 372);
     ctx.restore();
     if (fx.flash > 0.01) { ctx.save(); ctx.globalAlpha = fx.flash * (fx.gentle ? 0.14 : 0.7); ctx.fillStyle = fx.flashColor; ctx.fillRect(0, 0, 640, 360); ctx.restore(); }
-    if (m.cut) { const { who } = m.cut; drawCutIn(ctx, m.cut, this.roars[who.powered || who.id === 'brady' ? `${who.id}+` : who.id], fx.gentle); }
+    if (!m.cut) return;
+    const { who, friend } = m.cut, look = f => this.roars[f.powered || f.id === 'brady' ? `${f.id}+` : f.id];
+    if (friend) drawFrothCutIn(ctx, m.cut, [this.roars[who.powered ? `${who.id}+` : who.id], this.roars[friend]], fx.gentle); else drawCutIn(ctx, m.cut, look(who), fx.gentle);
   }
 
   /** Whoever was just hit trembles while the action is frozen by the impact. */

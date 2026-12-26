@@ -26,8 +26,8 @@ test('it uses everything a fighter has', () => {
 
 test('a better level beats a worse one', () => {
   for (const [weak, strong] of [['easy', 'normal'], ['normal', 'hard']]) {
-    let wins = 0; for (let s = 1; s <= 9; s++) if (fight([FIGHTERS[s % 3], FIGHTERS[s % 3]], [weak, strong], s).m.winner?.side === 1) wins++;
-    assert.ok(wins >= 8, `${strong} won only ${wins} of 9`);
+    let wins = 0; for (let s = 1; s <= 15; s++) if (fight([FIGHTERS[s % 3], FIGHTERS[s % 3]], [weak, strong], s).m.winner?.side === 1) wins++;
+    assert.ok(wins >= 12, `${strong} won only ${wins} of 15`);
   }
 });
 

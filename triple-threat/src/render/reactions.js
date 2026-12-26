@@ -6,8 +6,8 @@ const SPARKS = {
   punch: ['#ffe58a', '#ff8a1c'], kick: ['#ffd7a1', '#ff4c1c'], special: ['#fff4bd', '#ffab1a'], wheel: ['#eaf4ff', '#7fb2ff'],
   hook: ['#d9fbff', '#1fb2d6'], wave: ['#fff6cf', '#ffc22e'], bolt: ['#fff6cf', '#ffc22e'], smite: ['#fff6cf', '#ffc22e'], fish: ['#e4fbff', '#3fb6e6'],
 };
-export const ITEM_COLORS = { shake: '#ff7fb0', energy: '#ffd23a', glove: '#ff5a2a', kicks: '#6be87a', shield: '#62c8ff' };
-const WATER = ['#dff6ff', '#9fdcf5', '#5fb4dc'];
+export const ITEM_COLORS = { shake: '#ff7fb0', energy: '#ffd23a', glove: '#ff5a2a', kicks: '#6be87a', shield: '#62c8ff', can: '#ffcf7a' };
+const WATER = ['#dff6ff', '#9fdcf5', '#5fb4dc'], STOUT = ['#2a120a', '#4a1f10', '#f3e3c0'], FOAM = [243, 230, 200];
 
 function dust(fx, x, color, count = 6, push = 2.2, size = 1) {
   for (let i = 0; i < count; i++) {
@@ -99,7 +99,20 @@ export const REACTIONS = {
   crash(fx, { who }, { dust: color }) { dust(fx, who.x, color, 9, 3.4, 1.15); fx.rattle(4.5); },
   grab(fx, { who }) { const [x, y] = who.point('fh'); fx.add('ring', x, y, { r: 8, r2: 34, life: 10, w: 3, color: '#ffffff' }); },
 
-  drop(fx, { x, kind }) { fx.add('glow', x, 318, { r: 20, r2: 60, life: 24, color: ITEM_COLORS[kind] }); },
+  drop(fx, { x, kind }) {
+    fx.add('glow', x, 318, { r: 20, r2: 60, life: 24, color: ITEM_COLORS[kind] });
+    if (kind === 'can') fx.add('text', x, 210, { text: 'GRAB THE CAN!', r: 19, life: 90, vy: -0.1, color: '#ffe2ae' });
+  },
+
+  /* Froth Bros Unite */
+  gulp(fx, { who }) { const [x, y] = who.point('hd'); fx.burst('drop', 4, x + who.face * 8, y - 6, { angle: 270, spread: 60, speed: [0.5, 2], life: [18, 30], r: [1, 2], g: 0.2, color: STOUT[2] }); fx.add('text', who.x - who.face * 44, 188, { text: 'GLUG', r: 14, life: 26, vy: 0.9, color: '#ffe2ae' }); },
+  call(fx, { who }) { const [x, y] = who.point('nh'); fx.light(0.35, '#ffe2ae'); fx.add('ring', x, y, { r: 10, r2: 240, life: 28, w: 9, color: '#ffe2ae' }); fx.add('star', x, y, { r: 60, life: 15, color: '#fffaf0', edge: '#ffb83a', n: 2 }); fx.burst('spark', 26, x, y, { spread: 180, speed: [2, 8], life: [22, 44], r: [2, 5], drag: 0.94, color: '#ffe2ae' }); fx.rattle(3); },
+  melt(fx, { who }) { fx.add('text', who.x + 46, 170, { text: 'NOOOO!', r: 17, life: 60, vy: 0.2, color: '#ffffff' }); },
+  melted(fx, { who }) {
+    for (const color of STOUT) fx.burst('drop', 22, who.x, 6, { angle: 90, spread: 58, speed: [3, 9], life: [26, 46], r: [1.4, 3.6], g: 0.42, color });
+    for (let i = 0; i < 12; i++) fx.add('puff', who.x + fx.dice.range(-50, 50), 8, { vy: fx.dice.range(0.6, 2.6), drag: 0.94, life: fx.dice.range(24, 42), r: 8, r2: 24, a: 0.7, n: i, color: FOAM });
+    fx.add('ring', who.x, 2, { r: 24, r2: 170, life: 26, w: 7, flat: 0.2, color: '#ffe2ae' }); fx.add('text', who.x, 96, { text: 'MELTED!', r: 24, life: 60, vy: 0.4, color: '#ffe2ae' }); fx.rattle(6);
+  },
   pickup(fx, { who, kind, x, y }) {
     const color = ITEM_COLORS[kind];
     fx.add('ring', x, y + 18, { r: 10, r2: 62, life: 18, w: 5, color }); fx.add('star', x, y + 18, { r: 40, life: 11, color: '#ffffff', edge: color, n: 2 });
@@ -120,6 +133,13 @@ export const REACTIONS = {
   powerdown(fx, { who }) { for (let i = 0; i < 7; i++) fx.add('puff', who.x + fx.dice.range(-26, 26), 60 + fx.dice.range(0, 100), { vy: 0.8, life: 30, r: 9, r2: 24, a: 0.4, n: i, color: [220, 214, 214] }); },
   ko(fx) { fx.light(1); fx.rattle(13); },
 };
+
+/** Stout splashing off whoever stands under it. */
+export function splatter(fx, f, melt) {
+  const { dice } = fx, y = Math.max(8, 176 * (1 - melt));
+  for (let i = 0; i < 3; i++) fx.add('drop', f.x + dice.range(-10, 10), y, { vx: dice.range(-4.5, 4.5), vy: dice.range(1, 5), g: 0.36, life: dice.range(18, 34), r: dice.range(1.2, 3), color: dice.pick(STOUT) });
+  if (dice.chance(0.5)) fx.add('puff', f.x + dice.range(-40, 40) * (0.4 + melt), dice.range(2, 14), { vy: dice.range(0.2, 0.9), life: dice.range(20, 34), r: 4, r2: 13, a: 0.75, n: dice.int(0, 3), color: FOAM });
+}
 
 /** Small steady effects: sparks around Race Mode, sparkles in God Mode, spray around Heavy Line. */
 export function smoulder(fx, f) {

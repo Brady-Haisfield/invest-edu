@@ -36,7 +36,7 @@ function hands(m, me) {
 /** Let one item fall where it is wanted instead of somewhere random. */
 export function drop(m, kind, x, after = 1) {
   m.usePickups = true; m.nextDrop = after;
-  m.dice = { range: () => x - m.middle, pick: () => kind, int: () => 1e6 };
+  m.dice = { range: () => x - m.middle, pick: list => list.includes(kind) ? kind : list[0], int: () => 1e6, chance: () => kind === 'can' };
 }
 
 /**
@@ -157,6 +157,28 @@ export const FIGHTS = {
       yield* h.tap('in+up', 5);
       yield* h.until(() => me.state === 'down', 200); yield* h.free(); yield* h.keep('out', () => me.state === 'hooked', 200);
       yield* h.wait(900);
+    },
+    end: (m, t, since) => since > 96,
+  },
+
+  /* ------------------------------- nearly beaten, Jon gets to the can: Brady flies in */
+  froth: {
+    ids: ['jon', 'max'], stage: 'temple',
+    start(m) {
+      const [jon, max] = m.fighters;
+      Object.assign(jon, { x: 470, hp: 130, meter: 40, wins: 1 }); Object.assign(max, { x: 608, hp: 760, meter: 60, wins: 1 });
+      m.left = 14 * 60; drop(m, 'can', 590, 60);
+    },
+    * left(m, me) {
+      const h = hands(m, me);
+      yield* h.tap('block', 40);                                                     // a raised guard holds
+      yield* h.keep('in', () => h.gap() < 76, 60); yield* h.string('hit', 'hit', 'hit'); // answers with a combo
+      yield* h.free(); yield* h.keep('in', () => me.x > 588, 60); yield* h.until(() => m.froth); // and gets to the can first
+      yield* h.wait(900);
+    },
+    * right(m, me) {
+      const h = hands(m, me);
+      yield* h.wait(6); yield* h.tap('in+hit'); yield* h.free(); yield* h.wait(900);
     },
     end: m => m.phase === 'over',
   },

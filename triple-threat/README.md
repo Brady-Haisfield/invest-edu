@@ -13,19 +13,22 @@ rest of this repository.
 Build the game once (see below) and double-click `dist/triple-threat.html`.
 Everything is inside that one file, so it can be copied or sent to anyone.
 
-| | Player 1 | Player 2 |
-|---|---|---|
-| Move, jump, crouch | `A` `D` `W` `S` | arrow keys |
-| Punch / kick | `F` / `G` | `K` / `L`, or number pad `1` / `2` |
-| Special move | `H`, alone or with a direction | `;` or `3` |
-| Power-up (half a bar) | `R` | `O` or `4` |
-| Super move (full bar) | `T` | `P` or `5` |
+| | One player | Two players: 1 | Two players: 2 |
+|---|---|---|---|
+| Move, jump, crouch | arrow keys | `W` `A` `S` `D` | arrow keys |
+| Block | `Space` | `Space` | `J`, or number pad `0` |
+| Hit | `A` | `F` | `K` or `1` |
+| Power, alone or with a direction | `S` | `G` | `L` or `2` |
+| Big power | `D` | `H` | `;` or `3` |
 
-- **Block:** hold away from your opponent.
-- **Dash:** tap left or right twice.
-- **Throw:** punch and kick together, up close. It beats blocking.
-- **Combo:** keep tapping punch, then finish with a special.
-- **Pause:** `Esc`
+- **Hit** picks the right punch or kick by itself. Keep tapping for a combo, then
+  finish with power. In the air, crouching or leaning in it does something else.
+- **Block** stops high and low attacks. Holding away from the opponent also blocks,
+  but then sweeps must be blocked crouching and jump attacks standing.
+- **Throw** someone who hides behind a block: up close, hold toward them and hit.
+  Grabbed yourself? Tap block quickly.
+- **Big power** is the power-up from half a bar, and the super move at a full bar.
+- **Dash:** tap left or right twice. **Pause:** `Esc`
 
 "How to play" in the main menu shows all of this, and "Practice" gives endless
 power to try every move.
@@ -34,13 +37,18 @@ power to try every move.
 
 | | Max, the triathlete | Brady, the god | Jon, the angler |
 |---|---|---|---|
-| Special | **Disc Wheel** slings a spinning race wheel | **Thunderbolt** calls down lightning | **Cast and Hook** reels them in |
-| Toward + special | **Bike Charge** rides his race bike straight into them | **Bow Down** forces them to their knees | **Tackle** goes shoulder first |
-| Up or down + special | **Butterfly** bursts out of the water, beats jump attacks | **Ascend** rises in a pillar of light | **Fly Cast** snags jumpers |
+| Power | **Disc Wheel** slings a spinning race wheel | **Thunderbolt** calls down lightning | **Cast and Hook** reels them in |
+| Toward + power | **Bike Charge** rides his race bike straight into them | **Bow Down** forces them to their knees | **Tackle** goes shoulder first |
+| Up or down + power | **Butterfly** bursts out of the water, beats jump attacks | **Ascend** rises in a pillar of light | **Fly Cast** snags jumpers |
 | Power-up | **Race Mode** faster, stronger, shrugs off hits | **God Mode** heals, everyone must bow | **Heavy Line** reaches across the screen |
 | Super | **Swim Bike Run** | **Judgment Day** | **Catch of the Day** |
 
 Items also drop in during a round: health, power, damage, speed and a shield.
+
+**Froth Bros Unite:** in about half of all matches a can of stout falls, once. Whoever
+catches it drinks it, the fighter who is *not* in this fight flies in, pours his own can
+over the opponent, and the opponent melts. That wins the round. In "Practice", the pause
+menu can drop one at any time.
 
 ## Work on it
 

@@ -17,7 +17,7 @@ export class Versus {
     const { app, setup } = this, { art } = app;
     app.sound.music(null); app.sound.play('versus');
     Promise.all([art.fighters(setup.ids), art.stage(setup.stage), art.rest(), app.sound.prepare(setup.stage)])
-      .then(([forms, stage]) => { this.ready = { forms, stage }; })
+      .then(([looks, stage]) => { this.ready = { ...looks, stage }; })
       .catch(error => { console.error(error); this.failed = this.t; });
   }
 

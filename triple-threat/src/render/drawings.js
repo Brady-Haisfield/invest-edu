@@ -57,6 +57,9 @@ class Form {
     for (let k = 1; k <= count; k++) this.want(list[loop ? (index + k) % list.length : index + k]);
   }
 
+  /** Open whole animations that are about to be needed. */
+  fetch(...anims) { for (const anim of anims) for (const i of this.order[anim]) this.want(i); }
+
   warm() { for (const i of this.kept) this.want(i); }
 }
 

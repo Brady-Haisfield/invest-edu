@@ -5,7 +5,7 @@ import { KEYS, MENU_KEYS, PAD } from './keys.js';
 const STICK = 0.45;                 // how far a controller stick must lean
 const WAIT = 22, EVERY = 6;         // ticks before a held direction repeats in menus, and between repeats
 const NAV = ['up', 'down', 'left', 'right', 'ok', 'back'];
-const used = new Set([...KEYS, ...Object.values(MENU_KEYS)].flatMap(map => Object.values(map).flat()));
+const used = new Set([KEYS.solo, ...KEYS.duel, ...Object.values(MENU_KEYS)].flatMap(map => Object.values(map).flat()));
 
 export class Input {
   /** @param {Window} target  @param {{held:object}|null} touch the on-screen pad */
@@ -28,16 +28,15 @@ export class Input {
   /** Call at the start of every tick. */
   poll() {
     this.pads = [...(globalThis.navigator?.getGamepads?.() ?? [])].filter(p => p?.connected && p.buttons.length > 9).map(pad => {
-      const on = name => PAD[name].some(i => pad.buttons[i]?.pressed), out = noInput(), [x = 0, y = 0] = pad.axes;
+      const on = name => !!PAD[name]?.some(i => pad.buttons[i]?.pressed), out = noInput(), [x = 0, y = 0] = pad.axes;
       for (const b of BUTTONS) out[b] = on(b);
       out.left ||= x < -STICK; out.right ||= x > STICK; out.up ||= y < -STICK; out.down ||= y > STICK;
-      if (on('both')) out.punch = out.kick = true;
       return { out, start: !!pad.buttons[9]?.pressed };
     });
     for (const side of [0, 1]) {
       const own = MENU_KEYS[side], pad = this.pads[side]?.out, now = this.#still();
       for (const n of NAV) now[n] = this.#key(own[n]) || (side === 0 && this.#key(MENU_KEYS.both[n]));
-      if (pad) { for (const d of ['up', 'down', 'left', 'right']) now[d] ||= pad[d]; now.ok ||= pad.kick || this.pads[side].start; now.back ||= pad.special; }
+      if (pad) { for (const d of ['up', 'down', 'left', 'right']) now[d] ||= pad[d]; now.ok ||= pad.hit || this.pads[side].start; now.back ||= pad.special; }
       for (const n of NAV) {
         const id = `${side}${n}`, held = now[n] ? (this.age[id] ?? 0) + 1 : 0;
         this.age[id] = held;
@@ -61,12 +60,12 @@ export class Input {
   /**
    * Fighting buttons held by a player.
    * @param {0|1} side
-   * @param {boolean} alone  only one person is playing, so everything belongs to them
+   * @param {boolean} alone  only one person is playing: the easy keys, and any controller
    */
   held(side, alone = false) {
-    const out = noInput(), sides = alone ? [0, 1] : [side];
+    const out = noInput(), keys = alone ? KEYS.solo : KEYS.duel[side], sides = alone ? [0, 1] : [side];
     for (const b of BUTTONS) {
-      out[b] = sides.some(s => this.#key(KEYS[s][b]) || this.pads[s]?.out[b]);
+      out[b] = this.#key(keys[b]) || sides.some(s => this.pads[s]?.out[b]);
       if (side === 0 && this.touch?.held[b]) out[b] = true;
     }
     return out;
