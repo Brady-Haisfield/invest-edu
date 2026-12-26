@@ -11,6 +11,7 @@ const ROOM = 205;           // the friend needs this much space between the two
 const FLY = 34;             // ticks from the edge of the screen to above the opponent
 const MELT = { from: 20, ticks: 92 };
 const OVER = 26;            // how far above the head he pours
+const REST = 14;            // height at which he hovers when it is done
 const AWAY = 40;            // practice only: ticks until he has flown off again
 const ease = k => k * k * (3 - 2 * k);
 const inside = x => Math.max(STAGE.edge, Math.min(STAGE.w - STAGE.edge, x));
@@ -114,13 +115,13 @@ export class Froth {
 
   /** Raises what is left. From here on the referee has the round back. */
   cheers(m) {
-    const { by, to, friend, spot, dir, t } = this;
-    friend.y = spot[1] + Math.sin(t * 0.08) * 4;
+    const { by, to, friend, spot, dir, t } = this, low = spot[1] + (REST - spot[1]) * ease(Math.min(1, t / 80)); // down, clear of the big letters
+    friend.y = low + Math.sin(t * 0.08) * 4;
     if (t === 30) { this.busy = m.practice; by.relax(); }
     if (!m.practice || t < 90) return;
     if (t === 90) { friend.play('swoop'); to.reset(to.x, -dir); to.enter('getup', 'getup'); this.melt = 0; this.busy = false; }
     const k = (t - 90) / AWAY; // practice goes on: he leaves the way he was going
-    friend.x = spot[0] + dir * 640 * k * k; friend.y = spot[1] + 150 * k * k;
+    friend.x = spot[0] + dir * 640 * k * k; friend.y = low + 150 * k * k;
     if (k >= 1) m.froth = null;
   }
 }
