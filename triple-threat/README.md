@@ -45,7 +45,7 @@ power to try every move.
 
 Items also drop in during a round: health, power, damage, speed and a shield.
 
-**Froth Bros Unite:** in about half of all matches a can of stout falls, once. Whoever
+**Froth Bros Unite:** in roughly one match in three a can of stout falls, once. Whoever
 catches it drinks it, the fighter who is *not* in this fight flies in, pours his own can
 over the opponent, and the opponent melts. That wins the round. In "Practice", the pause
 menu can drop one at any time.
